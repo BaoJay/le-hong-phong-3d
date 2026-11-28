@@ -1,3 +1,5 @@
+@import "./tokens.css";
+
 /* ─── Reset ─────────────────────────────────────────────────────────────── */
 *,
 *::before,
@@ -14,9 +16,9 @@ body {
 }
 
 body {
-  background: #efefef;
-  font-family: "Inter", sans-serif;
-  color: #1a1a1a;
+  background: var(--paper);
+  font-family: var(--sans);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -49,11 +51,13 @@ button {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(
-    180deg,
-    var(--bg-top, #e9e9e9),
-    var(--bg-bottom, #dcdcdc)
-  );
+  background:
+    var(--dot-grid),
+    linear-gradient(
+      180deg,
+      var(--bg-top, var(--paper)),
+      var(--bg-bottom, var(--paper))
+    );
 }
 
 #viewer-canvas {
@@ -87,7 +91,7 @@ button {
   z-index: 1;
   width: min(28rem, 34vw);
   min-width: 18rem;
-  color: #1a1a1a;
+  color: var(--ink);
   pointer-events: none;
   transform: translate(-50%, -50%);
   opacity: 1;
@@ -113,7 +117,7 @@ button {
   width: 4.5rem;
   height: 4.5rem;
   margin-bottom: 1.15rem;
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--rule);
   border-radius: 50%;
 }
 
@@ -122,8 +126,8 @@ button {
   position: absolute;
   inset: -1px;
   border: 1px solid transparent;
-  border-top-color: #1a1a1a;
-  border-right-color: rgba(26, 26, 26, 0.4);
+  border-top-color: var(--primary);
+  border-right-color: #09398a66;
   border-radius: inherit;
   animation: loading-spin 1.2s linear infinite;
 }
@@ -132,7 +136,7 @@ button {
   content: "";
   position: absolute;
   inset: 1.55rem;
-  border: 1px solid rgba(0, 0, 0, 0.16);
+  border: 1px solid var(--chip-rule);
   border-radius: inherit;
 }
 
@@ -143,7 +147,7 @@ button {
   width: 0.42rem;
   height: 0.42rem;
   border-radius: 50%;
-  background: #1a1a1a;
+  background: var(--rust);
   transform: translate(-50%, -50%);
 }
 
@@ -152,20 +156,22 @@ button {
 }
 
 .loading-title {
-  font-family: "Libertinus Serif Display", system-ui;
+  font-family: var(--serif-display);
   font-size: clamp(1.65rem, 3.2vw, 2.6rem);
   font-weight: 400;
-  line-height: 1;
+  line-height: 1.05;
   letter-spacing: -0.04em;
-  color: #0a0a0a;
+  color: var(--ink);
 }
 
 .loading-message {
   max-width: 23rem;
   margin-top: 0.55rem;
-  color: #666;
-  font-size: 0.82rem;
-  line-height: 1.65;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 
 .progress-row {
@@ -185,14 +191,14 @@ button {
   height: 2px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--rule);
 }
 
 .progress-fill {
   width: 0;
   height: 100%;
   border-radius: inherit;
-  background: #1a1a1a;
+  background: var(--primary);
   transform: translateX(0);
   transition: width 180ms ease;
 }
@@ -204,15 +210,17 @@ button {
 
 .progress-value {
   width: 3.2rem;
-  color: #555;
-  font-size: 0.72rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-align: right;
 }
 
 .loading-error {
   margin-top: 1rem;
-  color: #8a1f1f;
+  color: var(--rust);
   font-size: 0.78rem;
   line-height: 1.6;
 }
@@ -233,7 +241,7 @@ button {
   top: 0;
   bottom: 0;
   width: 1px;
-  background: rgba(0, 0, 0, 0.1);
+  background: #cfcfc099;
   pointer-events: none;
   z-index: 10;
 }
@@ -253,18 +261,18 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 1.1rem 7.5rem;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-  background: rgba(239, 239, 239, 0.72);
+  border-bottom: 1px solid var(--rule);
+  background: #f6f3e9c7;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
 .brand {
-  font-family: "Libertinus Serif Display", system-ui;
-  font-size: 1.5rem;
+  font-family: var(--serif-display);
+  font-size: 28px;
   font-weight: 700;
-  letter-spacing: 0.15em;
-  color: #1a1a1a;
+  letter-spacing: 0.08em;
+  color: var(--ink);
   user-select: none;
 }
 
@@ -276,9 +284,10 @@ button {
 
 .nav-link {
   text-decoration: none;
-  color: #2a2a2a;
-  font-size: 0.88rem;
-  letter-spacing: 0.03em;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   /* Always reserve pill geometry so only visual props need to animate */
   padding: 0.3rem 0.9rem;
   border-radius: 999px;
@@ -286,19 +295,29 @@ button {
   box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   transition:
     opacity 200ms ease,
+    color 200ms ease,
     background 300ms ease,
     box-shadow 300ms ease;
   position: relative;
 }
 
+.nav-link:hover {
+  color: var(--ink);
+}
+
+.nav-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .nav-link::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 0.9rem;
+  right: 0.9rem;
   bottom: -0.35rem;
   height: 1px;
-  background: #2a2a2a;
+  background: var(--ink);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 200ms ease;
@@ -326,31 +345,38 @@ button {
 .year-badge {
   display: inline-flex;
   align-items: center;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  color: #555;
-  padding: 0.28rem 0.85rem;
-  border: 1px solid rgba(0, 0, 0, 0.22);
-  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--rust);
+  /* Nền kem đặc để lưới chấm không chạy xuyên qua chữ nhỏ. */
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--chip-rule);
+  border-radius: var(--radius-btn);
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
   width: fit-content;
   margin-bottom: 0.9rem;
-  background: #ffffff;
 }
 
 .hero-title {
-  font-family: "Libertinus Serif Display", system-ui;
+  font-family: var(--serif-display);
   font-size: 60px;
   font-weight: 400;
-  line-height: 1;
+  line-height: 1.02;
   letter-spacing: -0.05em;
-  color: #0a0a0a;
+  color: var(--ink);
   margin-bottom: 1.1rem;
 }
 
 .hero-desc {
-  font-size: 0.85rem;
-  line-height: 1.65;
-  color: #666;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--muted);
   max-width: 30rem;
 }
 
@@ -375,18 +401,30 @@ button {
 }
 
 .start-label {
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  color: #555;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.start-hint:focus-visible {
+  outline: none;
+  border-radius: var(--radius-ctl);
+  box-shadow: var(--focus-ring);
 }
 
 /* ─── Active nav link (explorer mode) ───────────────────────────────────── */
 .nav-link.active {
-  background: #ffffff;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
+  color: var(--ink);
 }
 .nav-link.active::after {
-  display: none;
+  height: 3px;
+  bottom: calc(-1.1rem - 2px);
+  border-radius: 3px 3px 0 0;
+  background: var(--primary);
+  transform: scaleX(1);
 }
 
 /* ─── View transitions ───────────────────────────────────────────────────── */
@@ -430,9 +468,10 @@ button {
   gap: 0.6rem;
 }
 .zone-bar__hint {
-  font-size: 0.78rem;
-  color: #555;
-  letter-spacing: 0.02em;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--muted);
   text-align: center;
 }
 .zone-bar__menu {
@@ -441,11 +480,11 @@ button {
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 0.35rem;
-  border-radius: 999px;
-  background: rgba(245, 245, 245, 0.9);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  padding: 0.4rem;
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-sm);
   pointer-events: auto;
 }
 .zone-bar__item {
@@ -453,25 +492,28 @@ button {
   white-space: nowrap;
   border: 0;
   font: inherit;
-  font-size: 0.88rem;
-  letter-spacing: 0.03em;
-  color: #2a2a2a;
-  padding: 0.45rem 1rem;
-  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--radius-ctl);
   background: transparent;
   cursor: pointer;
   transition:
-    background 300ms ease,
-    box-shadow 300ms ease;
+    background 200ms ease,
+    color 200ms ease;
 }
-.zone-bar__item:hover,
+.zone-bar__item:hover {
+  background: var(--chip-hover);
+}
 .zone-bar__item[aria-pressed="true"] {
-  background: #ffffff;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
+  background: var(--primary);
+  color: #fff;
 }
 .zone-bar__item:focus-visible {
-  outline: 2px solid #2a2a2a;
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 /* ─── Zoom controls ──────────────────────────────────────────────────────── */
@@ -489,23 +531,26 @@ button {
 .zoom-btn {
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  background: #ffffff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
   font-size: 1.3rem;
   line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #2a2a2a;
+  color: var(--ink);
   transition:
-    box-shadow 150ms ease,
-    transform 150ms ease;
+    background 150ms ease,
+    box-shadow 150ms ease;
 }
 .zoom-btn:hover {
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-  transform: scale(1.06);
+  background: var(--chip-hover);
+}
+.zoom-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 .zoom-btn--icon {
   font-size: 1rem;
@@ -516,12 +561,12 @@ button {
   display: none;
 }
 .zoom-btn--walk {
-  background: #2a2a2a;
-  border-color: #2a2a2a;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
 }
-.zoom-btn--walk svg circle,
-.zoom-btn--walk svg path {
-  stroke: #fafaf7;
+.zoom-btn--walk:hover {
+  background: var(--primary-hover);
 }
 
 /* ─── Walk mode: hide orbit-view chrome while walking ────────────────────── */
@@ -539,11 +584,12 @@ button {
   right: 0;
   bottom: 0;
   width: min(680px, 90vw);
-  background: #f5f5f5;
+  background: var(--panel);
+  border-left: 1px solid var(--rule);
   z-index: 30;
   transform: translateX(100%);
   transition: transform 0.44s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: -16px 0 60px rgba(0, 0, 0, 0.09);
+  box-shadow: -16px 0 60px #4d54361f;
   display: none;
   flex-direction: row;
 }
@@ -560,7 +606,8 @@ button {
 .info-panel__sidebar {
   width: 112px;
   flex-shrink: 0;
-  border-right: 1px solid rgba(0, 0, 0, 0.08);
+  border-right: 1px solid var(--rule);
+  background: var(--footer);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -582,21 +629,27 @@ button {
   padding: 0;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  font-size: 0.82rem;
-  letter-spacing: 0.04em;
-  color: #bbb;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--faint);
   cursor: pointer;
   transition: color 150ms ease;
   white-space: nowrap;
 }
 
 .panel-tab--active {
-  color: #2a2a2a;
-  font-weight: 500;
+  color: var(--ink);
 }
 
 .panel-tab:hover {
-  color: #555;
+  color: var(--muted);
+}
+
+.panel-tab:focus-visible {
+  outline: none;
+  border-radius: var(--radius-btn);
+  box-shadow: var(--focus-ring);
 }
 
 .info-panel__share {
@@ -607,7 +660,8 @@ button {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  opacity: 0.6;
+  color: var(--muted);
+  opacity: 0.75;
   transition: opacity 150ms ease;
 }
 
@@ -632,30 +686,37 @@ button {
   right: 1.4rem;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
-  border: none;
-  background: #ffffff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--chip-rule);
+  background: var(--chip);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: box-shadow 150ms ease;
+  transition: background 150ms ease;
   flex-shrink: 0;
 }
 
 .info-panel__close:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  background: var(--chip-hover);
+}
+
+.info-panel__close:focus-visible,
+.info-panel__share:focus-visible,
+.info-panel__more:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .info-panel__title {
-  font-family: "Libertinus Serif Display", system-ui;
+  font-family: var(--serif-display);
   font-size: clamp(2rem, 4.5vw, 3rem);
   font-weight: 400;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   line-height: 1.05;
-  color: #0a0a0a;
-  text-transform: uppercase;
+  color: var(--ink);
   margin: 3.5rem 0 0;
 }
 
@@ -665,9 +726,10 @@ button {
 }
 
 .info-panel__desc {
-  font-size: 0.85rem;
-  line-height: 1.8;
-  color: #555;
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: var(--muted);
   margin: 0;
   text-align: justify;
 }
@@ -678,17 +740,17 @@ button {
   grid-template-columns: 1fr 1fr;
   gap: 0;
   margin-top: 2.5rem;
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  border-top: 1px solid var(--rule);
 }
 
 .info-panel__stats > div {
   padding: 1.4rem 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+  border-bottom: 1px solid var(--rule);
 }
 
 .info-panel__stats > div:nth-child(odd) {
   padding-right: 1.5rem;
-  border-right: 1px solid rgba(0, 0, 0, 0.07);
+  border-right: 1px solid var(--rule);
 }
 
 .info-panel__stats > div:nth-child(even) {
@@ -696,18 +758,21 @@ button {
 }
 
 .info-panel__stats dt {
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: #999;
+  color: var(--muted);
   margin-bottom: 0.3rem;
 }
 
 .info-panel__stats dd {
-  font-size: 1.9rem;
+  font-family: var(--mono);
+  font-size: 1.6rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #1a1a1a;
+  letter-spacing: -0.03em;
+  color: var(--ink);
   margin: 0;
   line-height: 1.1;
 }
@@ -723,19 +788,21 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  background: #1a1a1a;
+  background: var(--primary);
   color: #fff;
   border: none;
-  border-radius: 999px;
-  padding: 0.75rem 1.6rem;
-  font-size: 0.88rem;
-  letter-spacing: 0.02em;
+  border-radius: var(--radius-ctl);
+  padding: 0.75rem 1.4rem;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   cursor: pointer;
+  box-shadow: var(--shadow-sm);
   transition: background 150ms ease;
 }
 
 .info-panel__more:hover {
-  background: #333;
+  background: var(--primary-hover);
 }
 
 /* ─── Animations ─────────────────────────────────────────────────────────── */

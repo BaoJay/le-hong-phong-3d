@@ -33,8 +33,8 @@ renderer.outputColorSpace = SRGBColorSpace;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
 
 const scene = new Scene();
-scene.background = new Color("#e9e9e4");
-scene.fog = new Fog("#e9e9e4", 30, 90);
+scene.background = new Color("#f3f0e5");
+scene.fog = new Fog("#f3f0e5", 30, 90);
 const camera = new PerspectiveCamera(70, 1, 0.05, 300);
 
 scene.add(new AmbientLight("#ffffff", 1.2));
@@ -99,7 +99,7 @@ level.traverse((child) => {
   if (!(child instanceof Mesh)) return;
   const edges = new LineSegments(
     new EdgesGeometry(child.geometry, 30),
-    new LineBasicMaterial({ color: "#2f2f2f", transparent: true, opacity: 0.5 }),
+    new LineBasicMaterial({ color: "#231e15", transparent: true, opacity: 0.5 }),
   );
   child.add(edges);
 });

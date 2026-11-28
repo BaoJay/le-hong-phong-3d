@@ -1,0 +1,55 @@
+/* ─── Design tokens — Pocket City style ──────────────────────────────────────
+   Bảng màu giấy ngà + xanh rêu, lấy từ design system Pocket City
+   (xem HANDOFF-pocket-city-LHP.md, mục 4). Mọi file CSS dùng chung các biến này.
+
+   Quy tắc chữ: serif = tên riêng / tiêu đề, serif italic = lời chú, gợi ý,
+   mono chữ hoa = số liệu, nhãn, sans 600 = nút và điều hướng.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Màu lõi */
+  --paper: #f6f3e9; /* nền trang, giấy ngà */
+  --panel: #fffcf3; /* nền thẻ */
+  --primary: #09398a; /* màu chính: xanh logo trường */
+  --ink: var(--primary); /* chữ chính */
+  --muted: #5a6577; /* chữ phụ */
+  --rule: #cfcfc0; /* đường kẻ, viền */
+  --rust: #ac4931; /* màu nhấn duy nhất */
+
+  /* Màu phụ */
+  --chip: #fbfaf1;
+  --chip-rule: #d7d7c9;
+  --chip-hover: #ececdf;
+  --footer: #fbf9f0;
+  --primary-hover: #072c6b; /* hover của màu chính */
+  --faint: #a3a99c; /* chữ rất nhạt: tab chưa chọn, số byte */
+  --outline: #231e15; /* viền minh hoạ (cạnh mô hình 3D) */
+
+  /* Chữ */
+  --serif-display:
+    "Libertinus Serif Display", "Iowan Old Style", "Palatino Linotype",
+    Palatino, Georgia, serif;
+  --serif:
+    "Crimson Pro", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
+    serif;
+  --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Hình khối */
+  --radius-btn: 6px;
+  --radius-ctl: 8px;
+  --radius-card: 12px;
+
+  /* Bóng 2 lớp pha màu, không dùng đen trong suốt */
+  --shadow-sm: 0 3px 0 #7b80661a, 0 3px 10px #4d543614;
+  --shadow-md: 0 4px 0 #7b80661f, 0 8px 22px #4d54361f;
+  --shadow-lg: 0 6px 0 #7b80661a, 0 24px 60px #4d543629;
+
+  /* Vòng focus: kem đặc 3px rồi viền xanh */
+  --focus-ring: 0 0 0 3px var(--panel), 0 0 0 5px var(--primary);
+
+  /* Nền lưới chấm */
+  --dot-grid: radial-gradient(circle, #cfcfc0 1px, transparent 1.4px) 0 0 / 22px
+    22px;
+}
