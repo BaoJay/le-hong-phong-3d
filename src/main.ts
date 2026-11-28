@@ -32,13 +32,20 @@ const progressTrack = progressShell.querySelector<HTMLElement>(".progress-track"
 if (!progressTrack) throw new Error("Missing required DOM element: .progress-track");
 
 // ── Initial setup ─────────────────────────────────────────────────────────────
+// Đi từ trang khác qua tab "Kiến Trúc" (/?view=kien-truc): bỏ onboarding, vào thẳng mô hình.
+const skipIntro = new URLSearchParams(location.search).get("view") === "kien-truc";
+if (skipIntro) history.replaceState(null, "", location.pathname + location.hash);
+
 document.title = `${viewerConfig.meta.title} | 3D Viewer`;
-app.classList.add("is-loading", "is-onboarding");
+app.classList.add("is-loading");
+if (!skipIntro) app.classList.add("is-onboarding");
 statusLabel.textContent = viewerConfig.ui.loadingStatus;
 statusMessage.textContent = viewerConfig.ui.preparingStatus;
 progressShell.dataset.mode = "determinate";
 progressFill.style.width = "0%";
-progressValue.textContent = "0%";
+// Màn loading hiện năm thay cho %: 0% = 1927, 100% = 2027.
+const yearFor = (percent: number) => String(1927 + percent);
+progressValue.textContent = yearFor(0);
 
 app.style.setProperty("--bg-top", viewerConfig.scene.background.top);
 app.style.setProperty("--bg-bottom", viewerConfig.scene.background.bottom);
@@ -82,18 +89,21 @@ function selectBuilding(building: (typeof BUILDINGS)[number]) {
 // Plays over the whole viewport while the ~18.5 MB campus GLB downloads. The
 // year counter (1927 → 2027) is driven by the real download progress, so it
 // only lands on 2027 once the model is actually on screen behind it.
-const onboarding = createOnboarding({
-  onComplete: () => {
-    // Called as the intro starts its cross-fade, so the page enters in sync.
-    app.classList.remove("is-onboarding");
-  },
-  onRetry: () => {
-    void viewer.load().catch(() => {
-      // Errors are mapped to the UI layer via onError / onStatusChange.
+const onboarding = skipIntro
+  ? null
+  : createOnboarding({
+      onComplete: () => {
+        // Called as the intro starts its cross-fade, so the page enters in sync.
+        app.classList.remove("is-onboarding");
+      },
+      onRetry: () => {
+        void viewer.load().catch(() => {
+          // Errors are mapped to the UI layer via onError / onStatusChange.
+        });
+      },
+      baseUrl: import.meta.env.BASE_URL,
     });
-  },
-  baseUrl: import.meta.env.BASE_URL,
-});
+if (skipIntro) enterExplorerView();
 
 // ── Viewer ────────────────────────────────────────────────────────────────────
 const viewer = createViewer({
@@ -128,7 +138,7 @@ const viewer = createViewer({
   },
 
   onProgress({ progress, loaded, total }) {
-    onboarding.setProgress({ progress, loaded, total });
+    onboarding?.setProgress({ progress, loaded, total });
     statusLabel.textContent = viewerConfig.ui.loadingStatus;
     progressShell.hidden = false;
     progressValue.hidden = false;
@@ -136,7 +146,7 @@ const viewer = createViewer({
     if (progress === null) {
       progressShell.dataset.mode = "indeterminate";
       progressFill.style.width = "45%";
-      progressValue.textContent = "...";
+      progressValue.textContent = "…";
       progressTrack.removeAttribute("aria-valuenow");
       progressTrack.setAttribute("aria-valuetext", viewerConfig.ui.progressFallback);
       statusMessage.textContent = `Đã nhận ${formatFileSize(loaded)} dữ liệu từ model.`;
@@ -146,7 +156,7 @@ const viewer = createViewer({
     progressShell.dataset.mode = "determinate";
     const percent = Math.round(progress * 100);
     progressFill.style.width = `${percent}%`;
-    progressValue.textContent = `${percent}%`;
+    progressValue.textContent = yearFor(percent);
     progressTrack.setAttribute("aria-valuenow", String(percent));
     progressTrack.removeAttribute("aria-valuetext");
     statusMessage.textContent = total > 0
@@ -171,10 +181,10 @@ const viewer = createViewer({
       statusLabel.textContent = viewerConfig.ui.readyStatus;
       statusMessage.textContent =
         "Dùng các nút điều khiển hoặc thao tác trực tiếp trên mô hình để quan sát bố cục khuôn viên.";
-      progressValue.textContent = "100%";
+      progressValue.textContent = yearFor(100);
       progressFill.style.width = "100%";
       errorBanner.hidden = true;
-      onboarding.setModelReady();
+      onboarding?.setModelReady();
       return;
     }
     if (status === "error") {
@@ -188,7 +198,7 @@ const viewer = createViewer({
   },
 
   onError(message) {
-    onboarding.setModelError(message);
+    onboarding?.setModelError(message);
     errorBanner.hidden = false;
     errorBanner.textContent = `${viewerConfig.ui.errorTitle}: ${message}`;
     statusMessage.textContent =

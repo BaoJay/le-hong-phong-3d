@@ -10,9 +10,9 @@
   inset: 0;
   z-index: 100;
   overflow: hidden;
-  background: #ffffff;
-  color: #1a1a1a;
-  font-family: "Libertinus Serif Display", Georgia, "Times New Roman", serif;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--serif-display);
   font-style: normal;
   font-weight: 400;
   opacity: 1;
@@ -49,7 +49,7 @@
   top: 0;
   height: 100vh;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--panel);
 }
 
 /* ─── Year counter — doubles as the model download progress ──────────────── */
@@ -96,7 +96,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0.55rem;
-  font-family: "Inter", sans-serif;
+  font-family: var(--sans);
   text-align: center;
   opacity: 0;
   transition: opacity 500ms ease;
@@ -116,38 +116,43 @@
 }
 
 .ob-caption__label {
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: #8a8a8a;
+  color: var(--muted);
 }
 
 .ob-caption__bytes {
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
-  color: #b0b0b0;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
 
 .ob-caption__bytes--error {
-  color: #a3401f;
+  color: var(--rust);
 }
 
 .ob-caption__retry {
   pointer-events: auto;
   margin-top: 0.3rem;
-  border: 1px solid #d4d4d4;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #1a1a1a;
+  border: 1px solid var(--chip-rule);
+  border-radius: var(--radius-ctl);
+  background: var(--chip);
+  color: var(--ink);
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 13px;
+  font-weight: 600;
   padding: 0.45rem 1.1rem;
-  transition: border-color 200ms ease;
+  transition: background 200ms ease;
 }
 
 .ob-caption__retry:hover {
-  border-color: #9c9c9c;
+  background: var(--chip-hover);
 }
 
 /* ─── Logo ───────────────────────────────────────────────────────────────── */
@@ -177,11 +182,12 @@
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  font-family: "Inter", sans-serif;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: #9c9c9c;
+  color: var(--muted);
   opacity: 0;
   transition: opacity 600ms ease;
   pointer-events: none;
@@ -278,7 +284,7 @@
 }
 
 .ob-phrase {
-  color: #e2e2e2;
+  color: #e4e1d4;
 }
 
 .ob-petal {
@@ -334,39 +340,49 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: "Inter", sans-serif;
+  font-family: var(--sans);
   opacity: 0;
 }
 
 .ob-btn {
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-ctl);
   font-family: inherit;
   font-size: 13px;
-  padding: 9px 20px;
+  font-weight: 600;
+  padding: 10px 20px;
   transition:
     background 200ms ease,
     border-color 200ms ease;
 }
 
 .ob-btn--primary {
-  background: #5e4a0e;
+  background: var(--ink);
   color: #ffffff;
+  box-shadow: var(--shadow-sm);
 }
 
 .ob-btn--primary:hover {
-  background: #6e5811;
+  background: var(--primary-hover);
 }
 
 .ob-btn--ghost {
-  background: #ffffff;
-  color: #1a1a1a;
-  border: 1px solid #d4d4d4;
-  padding: 8px 18px;
+  background: var(--chip);
+  color: var(--ink);
+  border: 1px solid var(--chip-rule);
+  padding: 9px 18px;
 }
 
 .ob-btn--ghost:hover {
-  border-color: #9c9c9c;
+  background: var(--chip-hover);
+}
+
+.ob-btn:focus-visible,
+.ob-skip:focus-visible,
+.ob-caption__retry:focus-visible,
+.ob-motion-tip summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 /* ─── Skip control ───────────────────────────────────────────────────────── */
@@ -375,15 +391,16 @@
   top: 1.6rem;
   right: 1.8rem;
   z-index: 3;
-  border: 1px solid rgba(0, 0, 0, 0.14);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--chip-rule);
+  border-radius: var(--radius-ctl);
+  background: #fbfaf1d9;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  color: #666;
-  font-family: "Inter", sans-serif;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   padding: 0.4rem 0.95rem;
   opacity: 0;
   transition:
@@ -399,8 +416,8 @@
 }
 
 .ob-skip:hover {
-  color: #1a1a1a;
-  border-color: rgba(0, 0, 0, 0.32);
+  color: var(--ink);
+  background: var(--chip-hover);
 }
 
 /* ─── Reduced motion — same journey, no drift/parallax/looping nudge ─────── */
@@ -420,9 +437,9 @@
   left: 1.8rem;
   z-index: 3;
   max-width: min(320px, calc(100vw - 2rem));
-  font-family: "Inter", sans-serif;
+  font-family: var(--sans);
   font-size: 0.72rem;
-  color: #666;
+  color: var(--muted);
 }
 
 .onboarding--reduced .ob-motion-tip {
@@ -433,9 +450,9 @@
   display: inline-block;
   cursor: pointer;
   list-style: none;
-  border: 1px solid rgba(0, 0, 0, 0.14);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--chip-rule);
+  border-radius: var(--radius-ctl);
+  background: #fbfaf1d9;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   letter-spacing: 0.06em;
@@ -452,17 +469,17 @@
 
 .ob-motion-tip[open] summary,
 .ob-motion-tip summary:hover {
-  color: #1a1a1a;
-  border-color: rgba(0, 0, 0, 0.32);
+  color: var(--ink);
+  background: var(--chip-hover);
 }
 
 .ob-motion-tip__panel {
   margin-top: 0.5rem;
   padding: 0.75rem 0.9rem;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 10px;
-  background: #ffffff;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
   line-height: 1.5;
 }
 
@@ -474,16 +491,16 @@
   display: block;
   margin: 0.5rem 0;
   padding: 0.5rem 0.65rem;
-  border-radius: 6px;
-  background: #f3f3f1;
-  color: #1a1a1a;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  border-radius: var(--radius-btn);
+  background: var(--chip-hover);
+  color: var(--ink);
+  font-family: var(--mono);
   font-size: 0.7rem;
   line-height: 1.5;
 }
 
 .ob-motion-tip__note {
-  color: #8a8a8a;
+  color: var(--muted);
 }
 
 /* ─── Small screens ──────────────────────────────────────────────────────── */

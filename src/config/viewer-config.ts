@@ -21,7 +21,7 @@ export const viewerConfig: ViewerConfig = {
     enableShadows: true,
     edges: {
       enabled: true,
-      color: "#2f2f2f",
+      color: "#231e15", // viền nâu đen kiểu minh hoạ Pocket City
       opacity: 0.5,
       thresholdAngle: 30,
     },
@@ -30,14 +30,15 @@ export const viewerConfig: ViewerConfig = {
     decoderPath: `${baseUrl}draco/`,
   },
   scene: {
+    // Tông giấy ngà theo src/tokens.css; fog trùng nền để mô hình chìm vào giấy.
     background: {
-      top: "#e9e9e9",
-      bottom: "#dcdcdc",
-      accent: "#d0d0d0",
-      glow: "#e9e9e9",
+      top: "#f6f3e9",
+      bottom: "#efebdf",
+      accent: "#e4e0d2",
+      glow: "#f6f3e9",
     },
-    fogColor: "#efefef",
-    groundColor: "#e0e0e0",
+    fogColor: "#f3f0e5",
+    groundColor: "#dcd9d1",
     lights: {
       ambientIntensity: 1.45,
       hemisphereIntensity: 1.25,

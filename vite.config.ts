@@ -58,6 +58,18 @@ function modelKeyApiPlugin(mode: string): Plugin {
 
 export default defineConfig(({ mode }) => ({
   plugins: [siteModePlugin(mode), modelKeyApiPlugin(mode)],
+  build: {
+    rollupOptions: {
+      // Bản coming-soon chỉ build trang chủ, không lộ các trang con.
+      input:
+        loadEnv(mode, process.cwd(), 'VITE_').VITE_SITE_MODE === 'coming-soon'
+          ? { main: resolve(process.cwd(), 'index.html') }
+          : {
+              main: resolve(process.cwd(), 'index.html'),
+              conNguoi: resolve(process.cwd(), 'con-nguoi/index.html')
+            }
+    }
+  },
   server: {
     host: true
   },

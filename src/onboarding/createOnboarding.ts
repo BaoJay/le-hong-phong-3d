@@ -152,6 +152,16 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 // segment starts and stops with no kick.
 const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 
+// Pocket City palette (src/tokens.css): headline phrases wipe from a faint rule
+// tone to --ink; the stage settles from --panel onto the page's --paper.
+type Rgb = readonly [number, number, number];
+const PHRASE_FROM: Rgb = [228, 225, 212]; // #e4e1d4
+const PHRASE_TO: Rgb = [9, 57, 138]; // --ink / --primary #09398a
+const STAGE_FROM: Rgb = [255, 252, 243]; // --panel #fffcf3
+const STAGE_TO: Rgb = [246, 243, 233]; // --paper #f6f3e9
+const mixRgb = (a: Rgb, b: Rgb, t: number) =>
+  `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+
 // Every keyframe segment eases on its local t, and the path is identical in
 // both directions, so scrolling up feels the same as scrolling down.
 function stops(x: number, pts: readonly (readonly [number, number])[]): number {
@@ -281,7 +291,7 @@ export function createOnboarding({
           <div class="ob-scroll-hint" data-ob="scroll-hint" aria-hidden="true">
             <span>Cuộn để khám phá</span>
             <svg width="14" height="18" viewBox="0 0 14 18" fill="none" aria-hidden="true">
-              <path d="M7 1v14M2 10l5 5 5-5" stroke="#9c9c9c" stroke-width="1.3"
+              <path d="M7 1v14M2 10l5 5 5-5" stroke="currentColor" stroke-width="1.3"
                     stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </div>
@@ -564,8 +574,7 @@ export function createOnboarding({
     for (let i = 0; i < phrases.length; i++) {
       const delay = (i / Math.max(1, phrases.length - 1)) * 0.672;
       const wi = ease(clamp((hp * 1.6 - delay) / 0.34));
-      const g = Math.round(226 + (26 - 226) * wi);
-      phrases[i].style.color = `rgb(${g},${g},${g})`;
+      phrases[i].style.color = mixRgb(PHRASE_FROM, PHRASE_TO, wi);
     }
     if (petal)
       petal.style.opacity = String(ease(clamp((hp * 1.6 - 0.24) / 0.34)));
@@ -598,18 +607,14 @@ export function createOnboarding({
       f.node.style.transform = `translate3d(calc(${dx}vw + ${px}px), calc(${rise.toFixed(2)}vh + ${py}px), 0)`;
     }
 
-    const bg = Math.round(
-      255 -
-        17 *
-          clamp(
-            stops(sc, [
-              [0, 0],
-              [A + 300, 0],
-              [A + 360, 1],
-            ]),
-          ),
+    const bgMix = clamp(
+      stops(sc, [
+        [0, 0],
+        [A + 300, 0],
+        [A + 360, 1],
+      ]),
     );
-    el.stage.style.background = `rgb(${bg},${bg},${bg})`;
+    el.stage.style.background = mixRgb(STAGE_FROM, STAGE_TO, bgMix);
 
     /* ── Closing prompt ───────────────────────────────────────────────────── */
 
