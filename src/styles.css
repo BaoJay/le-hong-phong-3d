@@ -378,6 +378,15 @@ button {
   line-height: 1.5;
   color: var(--muted);
   max-width: 30rem;
+  /* Lớp kính mờ: nền kem bán trong suốt + làm nhòe mô hình phía sau,
+     để chữ nghiêng không chìm vào các khối nhà trắng. */
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--chip-rule);
+  border-radius: var(--radius-card);
+  background: #fffcf3d1;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(8px) saturate(1.05);
+  -webkit-backdrop-filter: blur(8px) saturate(1.05);
 }
 
 /* ─── Start hint — bottom right ──────────────────────────────────────────── */
