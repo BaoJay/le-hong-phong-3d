@@ -328,6 +328,15 @@ button {
   transform: scaleX(1);
 }
 
+/* Mục chưa có trang: hiện mờ, không phải link. */
+.nav-link[aria-disabled="true"] {
+  color: var(--faint);
+  cursor: default;
+}
+.nav-link[aria-disabled="true"]::after {
+  display: none;
+}
+
 /* ─── Hero content ───────────────────────────────────────────────────────── */
 .hero {
   pointer-events: auto;

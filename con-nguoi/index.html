@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f6f3e9" />
+    <meta
+      name="description"
+      content="Những người thực hiện dự án Một Trăm Năm Lê Hồng Phong."
+    />
+    <title>Con Người — Lê Hồng Phong</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Libertinus+Serif+Display&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="credit-page">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Về trang chủ Lê Hồng Phong Heritage">
+        Lê Hồng Phong Heritage
+      </a>
+      <nav class="topnav" aria-label="Điều hướng chính">
+        <a class="nav-link" href="/">Kiến Trúc</a>
+        <span class="nav-link" aria-disabled="true" title="Sắp ra mắt">Hoạt Động</span>
+        <span class="nav-link" aria-disabled="true" title="Sắp ra mắt">Nội Dung</span>
+        <a class="nav-link active" href="/con-nguoi/" aria-current="page">Con Người</a>
+        <span class="nav-link" aria-disabled="true" title="Sắp ra mắt">Tiếp Nối</span>
+      </nav>
+    </header>
+
+    <main class="stage" id="stage">
+      <h1 class="sr-only">Con Người</h1>
+      <!-- Danh sách đầy đủ cho trình đọc màn hình; bản trình diễn bên dưới chỉ để nhìn. -->
+      <div class="sr-only" id="sr-list"></div>
+      <p class="sr-only" id="credit-status" aria-live="polite"></p>
+
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <div class="groups" id="groups" aria-hidden="true"></div>
+
+      <p class="credit-loading" id="credit-loading">Đang tải…</p>
+
+      <div class="pager">
+        <button class="zoom-btn zoom-btn--icon" id="pager-prev" type="button" aria-label="Ban trước">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 12.5 10 7.5l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <span class="pager__count" aria-hidden="true">
+          <span class="pager__cur" id="pager-cur">01</span>
+          <span class="pager__total" id="pager-total">05</span>
+        </span>
+        <button class="zoom-btn zoom-btn--icon" id="pager-next" type="button" aria-label="Ban tiếp theo">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 7.5 10 12.5l5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+      <p class="scroll-hint" id="scroll-hint" aria-hidden="true">Cuộn để xem tiếp</p>
+    </main>
+
+    <script type="module" src="/src/credit/main.ts"></script>
+  </body>
+</html>
