@@ -1,4 +1,5 @@
 import type { ViewerConfig } from "../viewer/types";
+import { modelAsset } from "./model-asset";
 
 const baseUrl = import.meta.env.BASE_URL;
 
@@ -8,14 +9,19 @@ export const viewerConfig: ViewerConfig = {
     subtitle: "Dự án kỉ niệm 100 năm LHP",
   },
   model: {
-    src: `${baseUrl}models/LHP100_20261005-draco.glb`,
+    // Model đã được tối ưu + mã hoá bởi `npm run protect:model` (xem docs/model-protection.md)
+    src: `${baseUrl}${modelAsset.path}`,
+    keyEndpoint: `${baseUrl}api/model-key`,
+    expectedBytes: modelAsset.byteLength,
+    fitPadding: 1.45,
     initialRotation: [0, 0, 0],
-    initialScale: 1,
+    // Model LHP100_20261005 xuất theo đơn vị decimet; ×0.1 để về mét như mọi toạ độ trong config.
+    initialScale: 0.1,
     enableGround: true,
     enableShadows: true,
     edges: {
       enabled: true,
-      color: "#2f2f2f",
+      color: "#231e15", // viền nâu đen kiểu minh hoạ Pocket City
       opacity: 0.5,
       thresholdAngle: 30,
     },
@@ -27,14 +33,15 @@ export const viewerConfig: ViewerConfig = {
     decoderPath: `${baseUrl}draco/`,
   },
   scene: {
+    // Tông giấy ngà theo src/tokens.css; fog trùng nền để mô hình chìm vào giấy.
     background: {
-      top: "#e9e9e9",
-      bottom: "#dcdcdc",
-      accent: "#d0d0d0",
-      glow: "#e9e9e9",
+      top: "#f6f3e9",
+      bottom: "#efebdf",
+      accent: "#e4e0d2",
+      glow: "#f6f3e9",
     },
-    fogColor: "#efefef",
-    groundColor: "#e0e0e0",
+    fogColor: "#f3f0e5",
+    groundColor: "#dcd9d1",
     lights: {
       ambientIntensity: 1.45,
       hemisphereIntensity: 1.25,
@@ -56,36 +63,22 @@ export const viewerConfig: ViewerConfig = {
     stopAutoRotateOnInteract: true,
     orbitTarget: [50, 0, -80], // Tâm xoay tại tim sân trường khu A
   },
-  geo: {
-    // Thêm >= 2 điểm (lấy toạ độ model bằng `?calibrate`) để thay cho estimate.
-    controlPoints: [],
-    // Ước lượng thô: vị trí trường ±200 m, hướng bắc chưa kiểm chứng, và giả
-    // định file export theo mm trong khi node scale 0.01 coi đó là cm.
-    estimate: {
-      lngLat: [106.6825, 10.7612],
-      model: [290, -807],
-      metersPerUnit: 0.1,
-      rotationDeg: 0,
-    },
-  },
-  zoom: {
-    tileSize: 512,
-    min: 13,
-    max: 20.5,
-    initial: 18, // Khớp khung nhìn cũ (~3.500 đơn vị) với scale ước lượng
-    modelFade: [15.5, 16],
-    contextGhost: [16, 17],
-    ghostOpacity: 0.3,
-    maxPanMeters: 1200,
-  },
-  context: {
-    basemapManifest: `${baseUrl}context/basemaps.json`,
-    defaultBasemap: "now",
-    blocks: `${baseUrl}context/blocks.geojson`,
-    groundY: 0,
-    blockColor: "#f4f2ed",
-    blockEdgeColor: "#8c8c8c",
-    defaultBlockHeight: 9,
+  walk: {
+    // Điểm xuất phát: tim sân trường khu A, nhìn về dãy nhà A.
+    // Mở trang với `?walkdebug` rồi nhấn C để chép toạ độ đang đứng.
+    spawn: [50, 0, -80],
+    spawnLookAt: [47, 1.6, -45],
+    height: 1.75,
+    radius: 0.3,
+    eyeHeight: 1.62,
+    walkSpeed: 2.4,
+    runSpeed: 5,
+    gravity: -20,
+    stepDown: 0.45,
+    near: 0.05,
+    far: 1500,
+    fog: { near: 40, far: 320 },
+    transitionSeconds: 1.6,
   },
   debug: {
     showWorldAxes: false,
@@ -107,6 +100,8 @@ export const viewerConfig: ViewerConfig = {
     errorTitle: "Sự cố tải mô hình",
     modelLoadError:
       "Không thể tải file GLB. Hãy kiểm tra lại đường dẫn model hoặc xuất lại asset.",
+    modelKeyError:
+      "Không thể xác thực quyền xem mô hình. Hãy tải lại trang hoặc thử lại sau.",
     decoderLoadError:
       "Bộ giải nén Draco chưa sẵn sàng. Hãy kiểm tra thư mục public/draco trước khi deploy.",
     resetButton: "Đặt lại góc nhìn",

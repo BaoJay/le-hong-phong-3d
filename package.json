@@ -10,19 +10,19 @@
     "sync:draco": "node scripts/sync-draco.mjs",
     "generate:placeholder-model": "node scripts/generate-placeholder-model.mjs",
     "postinstall": "npm run sync:draco && npm run generate:placeholder-model",
-    "fetch:basemaps": "node scripts/fetch-basemaps.mjs",
-    "fetch:buildings": "node scripts/fetch-osm-buildings.mjs"
+    "protect:model": "node scripts/protect-model.mjs"
   },
   "engines": {
     "node": ">=20.0.0"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
-    "three": "^0.179.1"
+    "three": "^0.179.1",
+    "three-mesh-bvh": "^0.10.0"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
-    "sharp": "^0.35.5",
+    "@types/three": "^0.179.0",
     "typescript": "^5.9.2",
     "vite": "^7.1.3"
   }

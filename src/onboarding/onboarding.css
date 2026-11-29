@@ -1,3 +1,7 @@
+/* Hallmark · checked: 2026-11-29 · genre: editorial (inferred)
+ * floor: 0 FAIL (10 before) · fixed: 7a, 27, 48, 67, 64, 24b, 26b, 29
+ * built: the project · redesign: polish · v2.0.0 */
+
 /* ─── Onboarding intro ───────────────────────────────────────────────────────
    Scroll-driven intro that plays while the 18.5 MB campus GLB downloads.
    Ported from the designer's prototype: what the prototype held as inline
@@ -10,9 +14,9 @@
   inset: 0;
   z-index: 100;
   overflow: hidden;
-  background: #ffffff;
-  color: #1a1a1a;
-  font-family: "Libertinus Serif Display", Georgia, "Times New Roman", serif;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--serif-display);
   font-style: normal;
   font-weight: 400;
   opacity: 1;
@@ -49,7 +53,7 @@
   top: 0;
   height: 100vh;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--panel);
 }
 
 /* ─── Year counter — doubles as the model download progress ──────────────── */
@@ -96,7 +100,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0.55rem;
-  font-family: "Inter", sans-serif;
+  font-family: var(--sans);
   text-align: center;
   opacity: 0;
   transition: opacity 500ms ease;
@@ -116,38 +120,41 @@
 }
 
 .ob-caption__label {
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #8a8a8a;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .ob-caption__bytes {
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
-  color: #b0b0b0;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .ob-caption__bytes--error {
-  color: #a3401f;
+  color: var(--rust);
 }
 
 .ob-caption__retry {
   pointer-events: auto;
   margin-top: 0.3rem;
-  border: 1px solid #d4d4d4;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #1a1a1a;
+  border: 1px solid var(--chip-rule);
+  border-radius: var(--radius-ctl);
+  background: var(--chip);
+  color: var(--ink);
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 13px;
+  font-weight: 600;
   padding: 0.45rem 1.1rem;
-  transition: border-color 200ms ease;
+  transition: background 200ms ease;
 }
 
 .ob-caption__retry:hover {
-  border-color: #9c9c9c;
+  background: var(--chip-hover);
 }
 
 /* ─── Logo ───────────────────────────────────────────────────────────────── */
@@ -177,11 +184,10 @@
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  font-family: "Inter", sans-serif;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #9c9c9c;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
   opacity: 0;
   transition: opacity 600ms ease;
   pointer-events: none;
@@ -278,7 +284,20 @@
 }
 
 .ob-phrase {
-  color: #e2e2e2;
+  color: var(--phrase-dim);
+}
+
+/* Dòng mô tả dưới tiêu đề: chữ thường, cỡ đọc, đi cùng tiêu đề khi cuộn. */
+.ob-headline__sub {
+  max-width: 26rem;
+  margin: 1.5rem auto 0;
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+  text-wrap: balance;
+  color: var(--muted);
 }
 
 .ob-petal {
@@ -334,39 +353,53 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: "Inter", sans-serif;
+  font-family: var(--sans);
   opacity: 0;
 }
 
 .ob-btn {
-  border: 0;
-  border-radius: 999px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-ctl);
   font-family: inherit;
   font-size: 13px;
-  padding: 9px 20px;
+  font-weight: 600;
+  padding: 8px 20px;
   transition:
     background 200ms ease,
     border-color 200ms ease;
 }
 
 .ob-btn--primary {
-  background: #5e4a0e;
-  color: #ffffff;
+  background: var(--ink);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-sm);
 }
 
 .ob-btn--primary:hover {
-  background: #6e5811;
+  background: var(--primary-hover);
 }
 
 .ob-btn--ghost {
-  background: #ffffff;
-  color: #1a1a1a;
-  border: 1px solid #d4d4d4;
-  padding: 8px 18px;
+  background: var(--chip);
+  color: var(--ink);
+  border-color: var(--chip-rule);
+}
+
+.ob-btn:active,
+.ob-skip:active {
+  transform: translateY(1px);
 }
 
 .ob-btn--ghost:hover {
-  border-color: #9c9c9c;
+  background: var(--chip-hover);
+}
+
+.ob-btn:focus-visible,
+.ob-skip:focus-visible,
+.ob-caption__retry:focus-visible,
+.ob-motion-tip summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 /* ─── Skip control ───────────────────────────────────────────────────────── */
@@ -375,15 +408,14 @@
   top: 1.6rem;
   right: 1.8rem;
   z-index: 3;
-  border: 1px solid rgba(0, 0, 0, 0.14);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #666;
-  font-family: "Inter", sans-serif;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
+  border: 1px solid var(--chip-rule);
+  border-radius: var(--radius-ctl);
+  background: var(--chip);
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   padding: 0.4rem 0.95rem;
   opacity: 0;
   transition:
@@ -399,33 +431,88 @@
 }
 
 .ob-skip:hover {
-  color: #1a1a1a;
-  border-color: rgba(0, 0, 0, 0.32);
+  color: var(--ink);
+  background: var(--chip-hover);
 }
 
-/* ─── Reduced motion — no scroll journey, just counter → enter ───────────── */
-.onboarding--reduced .onboarding__track {
-  height: 100vh;
-}
-
-.onboarding--reduced .ob-gallery,
-.onboarding--reduced .ob-roof,
-.onboarding--reduced .ob-headline,
-.onboarding--reduced .ob-scroll-hint {
-  display: none;
-}
-
+/* ─── Reduced motion — same journey, no drift/parallax/looping nudge ─────── */
 .onboarding--reduced .ob-year {
   filter: none !important;
 }
 
-.onboarding--reduced .ob-enter {
+.onboarding--reduced .ob-scroll-hint svg {
+  animation: none;
+}
+
+/* Tip telling the visitor how to turn motion back on — reduced mode only. */
+.ob-motion-tip {
+  display: none;
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 7vh;
-  display: flex;
-  justify-content: center;
+  top: 1.6rem;
+  left: 1.8rem;
+  z-index: 3;
+  max-width: min(320px, calc(100vw - 2rem));
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.onboarding--reduced .ob-motion-tip {
+  display: block;
+}
+
+.ob-motion-tip summary {
+  display: inline-block;
+  cursor: pointer;
+  list-style: none;
+  border: 1px solid var(--chip-rule);
+  border-radius: var(--radius-ctl);
+  background: var(--chip);
+  padding: 0.4rem 0.95rem;
+}
+
+.ob-motion-tip summary::-webkit-details-marker {
+  display: none;
+}
+
+.ob-motion-tip summary::before {
+  content: "ⓘ ";
+}
+
+.ob-motion-tip[open] summary,
+.ob-motion-tip summary:hover {
+  color: var(--ink);
+  background: var(--chip-hover);
+}
+
+.ob-motion-tip__panel {
+  margin-top: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+  line-height: 1.5;
+}
+
+.ob-motion-tip__panel p {
+  margin: 0;
+}
+
+.ob-motion-tip__panel code {
+  display: block;
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-btn);
+  background: var(--chip-hover);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.ob-motion-tip__note {
+  color: var(--muted);
 }
 
 /* ─── Small screens ──────────────────────────────────────────────────────── */
@@ -442,5 +529,18 @@
   .ob-skip {
     top: 1rem;
     right: 1rem;
+  }
+
+  .ob-motion-tip {
+    top: 1rem;
+    left: 1rem;
+    max-width: calc(100vw - 2rem);
+  }
+}
+
+/* Hệ thống bật giảm chuyển động: tắt mũi tên nhún, kể cả trước khi JS gắn class. */
+@media (prefers-reduced-motion: reduce) {
+  .ob-scroll-hint svg {
+    animation: none;
   }
 }

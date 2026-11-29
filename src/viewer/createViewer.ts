@@ -8,8 +8,10 @@ import {
   DirectionalLight,
   EdgesGeometry,
   Fog,
+  GridHelper,
   Group,
   HemisphereLight,
+  Line,
   LineBasicMaterial,
   LineSegments,
   Matrix4,
@@ -32,9 +34,10 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { loadProtectedModel, ModelKeyError } from "./protected-model";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { createContextLayer, smoothstep } from "./context-layer";
-import { createGeoTransform } from "./geo";
+import type { WalkSession } from "../walk/walk-session";
+import type { WalkInputSource, WalkPose } from "../walk/walk-controller";
 import type {
   BasemapInfo,
   LoadingProgress,
@@ -87,7 +90,7 @@ const DEFAULT_SHADOW_MAP_SIZE = 4096;
 const MIN_SUN_DISTANCE = 20;
 const MIN_SHADOW_EXTENT = 25;
 const SHADOW_NORMAL_BIAS_TEXELS = 1.5;
-const DEFAULT_EDGE_COLOR = "#2f2f2f";
+const DEFAULT_EDGE_COLOR = "#231e15";
 const DEFAULT_EDGE_OPACITY = 0.72;
 const DEFAULT_EDGE_THRESHOLD_ANGLE = 24;
 const MODEL_EDGE_NAME = "SketchUpStyleEdges";
@@ -98,6 +101,9 @@ const MAX_RENDER_PIXEL_RATIO = 1.25;
 const MAX_FRAME_DELTA_SECONDS = 1 / 30;
 const DEFAULT_FRAME_DELTA_SECONDS = 1 / 60;
 const CAMERA_ANIMATION_DURATION_SECONDS = 0.55;
+/** Rơi thấp hơn đáy model bao nhiêu mét thì đưa người chơi về điểm xuất phát. */
+const WALK_KILL_DEPTH = 25;
+const MAX_WALK_FRAME_DELTA_SECONDS = 0.1;
 
 interface FadeMaterial {
   material: Material;
@@ -291,6 +297,28 @@ export function createViewer({
     }));
   }
 
+  // Debug only: ground grid (2 m cells, 10 m major lines) + vertical red rays,
+  // all drawn on top of the model (depthTest off) so nothing hides them.
+  function showDebugGuides(points: [number, number, number][]) {
+    for (const [divisions, opacity] of [[300, 0.25], [60, 0.6]] as const) {
+      const grid = new GridHelper(600, divisions, 0x0066ff, 0x0066ff);
+      const mat = grid.material as LineBasicMaterial;
+      Object.assign(mat, { transparent: true, opacity, depthTest: false });
+      grid.renderOrder = 998;
+      scene.add(grid);
+    }
+    worldAxes.visible = true;
+    const material = new LineBasicMaterial({ color: 0xff0000, depthTest: false });
+    for (const [x, y, z] of points) {
+      const line = new Line(
+        new BufferGeometry().setFromPoints([new Vector3(x, y, z), new Vector3(x, y + 200, z)]),
+        material,
+      );
+      line.renderOrder = 999;
+      scene.add(line);
+    }
+  }
+
   // ── Camera focus animation ───────────────────────────────────────────────
   interface CamAnim {
     startPos: Vector3;
@@ -317,17 +345,16 @@ export function createViewer({
   function focusOnPoint(
     centerArr: [number, number, number],
     panelWidthFraction = 0,
+    zoomMax = false,
   ) {
     const target = new Vector3(...centerArr);
     // Use the animation destination if mid-flight, so direction/distance are consistent.
     const refPos = camAnim ? camAnim.endPos : camera.position;
     const refTarget = camAnim ? camAnim.endTarget : controls.target;
     const dir = new Vector3().subVectors(refPos, refTarget).normalize();
-    // Luôn dừng ở mức zoom đã hiện rõ GLB.
-    const newDist = Math.min(
-      Math.max(refPos.distanceTo(refTarget) * 0.38, controls.minDistance * 2),
-      zoomToUnits(config.zoom.modelFade[1] + 0.5),
-    );
+    const newDist = zoomMax
+      ? controls.minDistance
+      : Math.max(refPos.distanceTo(refTarget) * 0.38, controls.minDistance * 2);
 
     // Shift target rightward so the building stays centered in the viewport
     // area left of the info panel (panelWidthFraction = panel px / viewport px).
@@ -369,6 +396,7 @@ export function createViewer({
     ndcPointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     ndcPointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
+    if (isWalkMode()) return;
     raycaster.setFromCamera(ndcPointer, camera);
     if (modelRoot) {
       // Khi GLB còn ẩn/mờ (zoom thấp), click vào trường thì bay về góc nhìn
@@ -392,9 +420,73 @@ export function createViewer({
 
   let initialViewState: InitialViewState | null = null;
   let modelRoot: Group | null = null;
-  let fadeMaterials: FadeMaterial[] = [];
-  let modelFade = 1;
-  let lastEmittedZoom = Number.NaN;
+  let modelBounds: Box3 | null = null;
+
+  // ── Walk mode (first-person) ─────────────────────────────────────────────
+  // Module đi bộ (kèm three-mesh-bvh) chỉ được tải khi người dùng bấm vào.
+  let walkSession: WalkSession | null = null;
+  let walkSessionPromise: Promise<WalkSession> | null = null;
+
+  function isWalkMode() {
+    return walkSession !== null && walkSession.state !== "idle";
+  }
+
+  async function loadWalkSession(): Promise<WalkSession> {
+    const { createWalkSession } = await import("../walk/walk-session");
+    return createWalkSession({
+      camera,
+      scene,
+      config: config.walk,
+      getWorld: () => {
+        if (!modelRoot || !modelBounds) return null;
+        return {
+          root: modelRoot,
+          // Mặt đất hiển thị cũng là mặt đất va chạm, và là giới hạn đi lại.
+          ground: ground.visible
+            ? { center: ground.position.clone(), halfSize: ground.scale.x / 2 }
+            : undefined,
+          killY: modelBounds.min.y - WALK_KILL_DEPTH,
+        };
+      },
+      onControlChange: (walkHasControl) => {
+        controls.enabled = !walkHasControl;
+        if (walkHasControl) {
+          camAnim = null;
+          setAutoRotate(false);
+          return;
+        }
+        if (initialViewState) controls.target.copy(initialViewState.target);
+        controls.update();
+      },
+      reducedMotion: () =>
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    });
+  }
+
+  async function enterWalkMode(
+    input: WalkInputSource,
+    onPose?: (pose: WalkPose) => void,
+  ): Promise<boolean> {
+    walkSessionPromise ??= loadWalkSession().catch((error) => {
+      walkSessionPromise = null;
+      throw error;
+    });
+    const session = await walkSessionPromise;
+    if (destroyed) return false;
+    walkSession = session;
+    await session.enter(input, onPose);
+    return session.state === "walking";
+  }
+
+  async function exitWalkMode(): Promise<void> {
+    if (!initialViewState) return;
+    if (!walkSession) return;
+    await walkSession.exit({
+      position: initialViewState.position,
+      target: initialViewState.target,
+    });
+  }
+
   let resizeObserver: ResizeObserver | null = null;
   let destroyed = false;
   let loadPromise: Promise<void> | null = null;
@@ -513,13 +605,22 @@ export function createViewer({
   const animate = (time = 0) => {
     if (destroyed) return;
 
-    const deltaTime =
+    const rawDeltaTime =
       lastFrameTime > 0
-        ? Math.min((time - lastFrameTime) / 1000, MAX_FRAME_DELTA_SECONDS)
+        ? (time - lastFrameTime) / 1000
         : DEFAULT_FRAME_DELTA_SECONDS;
+    const deltaTime = Math.min(rawDeltaTime, MAX_FRAME_DELTA_SECONDS);
     lastFrameTime = time;
 
-    if (camAnim) {
+    // Walk mode dùng giới hạn rộng hơn để máy yếu (~20fps) không bị đi chậm
+    // lại; vật lý tự chia bước con nên vẫn không xuyên tường.
+    const walkHasCamera =
+      walkSession?.update(
+        Math.min(rawDeltaTime, MAX_WALK_FRAME_DELTA_SECONDS),
+      ) ?? false;
+    if (walkHasCamera) {
+      // Walk mode tự đặt vị trí + hướng camera.
+    } else if (camAnim) {
       camAnim.progress = Math.min(
         camAnim.progress + deltaTime / CAMERA_ANIMATION_DURATION_SECONDS,
         1,
@@ -537,8 +638,7 @@ export function createViewer({
       controls.update(deltaTime);
     }
 
-    updateZoomState();
-    updateTrackedLabels();
+    if (!walkHasCamera) updateTrackedLabels();
     renderer.render(scene, camera);
   };
 
@@ -614,6 +714,7 @@ export function createViewer({
         disposeObject(modelRoot);
       }
 
+      walkSession?.invalidate();
       modelRoot = gltf.scene;
       modelRoot.name = "LeHongPhongCampus";
 
@@ -636,6 +737,7 @@ export function createViewer({
         throw new Error("Model loaded but did not contain visible geometry.");
       }
 
+      modelBounds = bounds;
       fitCameraToBounds(bounds);
       updateSunLight(bounds);
       updateGround(bounds);
@@ -811,6 +913,7 @@ export function createViewer({
     resizeObserver = null;
     controls.removeEventListener("start", stopAutoRotateOnInteract);
     controls.dispose();
+    walkSession?.dispose();
 
     if (modelRoot) {
       scene.remove(modelRoot);
@@ -841,31 +944,27 @@ export function createViewer({
     },
     modelToLngLat: ([x, , z]) => geo.modelToLngLat(x, z),
     setLabels,
+    showDebugGuides,
     focusOnPoint,
+    enterWalkMode,
+    exitWalkMode,
+    isWalkMode,
     destroy,
   };
 
-  function loadGltfWithProgress(
+  async function loadGltfWithProgress(
     handleProgress: (progress: LoadingProgress) => void,
   ): Promise<GLTF> {
-    return new Promise((resolve, reject) => {
-      gltfLoader.load(
-        config.model.src,
-        resolve,
-        (event: ProgressEvent) => {
-          const total = event.total ?? 0;
-          const loaded = event.loaded ?? 0;
-          const progress = total > 0 ? loaded / total : null;
+    const glb = await loadProtectedModel(
+      {
+        src: config.model.src,
+        keyEndpoint: config.model.keyEndpoint,
+        expectedBytes: config.model.expectedBytes,
+      },
+      handleProgress,
+    );
 
-          handleProgress({
-            loaded,
-            total,
-            progress,
-          });
-        },
-        reject,
-      );
-    });
+    return gltfLoader.parseAsync(glb, "");
   }
 }
 
@@ -1258,6 +1357,10 @@ function disposeMaterial(material: Material) {
 function mapViewerError(error: unknown, config: ViewerConfig) {
   const rawMessage = error instanceof Error ? error.message : String(error);
   const normalized = rawMessage.toLowerCase();
+
+  if (error instanceof ModelKeyError) {
+    return `${config.ui.modelKeyError} (${rawMessage})`;
+  }
 
   if (normalized.includes("draco") || normalized.includes("decoder")) {
     return `${config.ui.decoderLoadError} (${rawMessage})`;

@@ -6,6 +6,7 @@ import { formatFileSize } from "./utils/format";
 import { viewerConfig } from "./config/viewer-config";
 import { createViewer } from "./viewer/createViewer";
 import { createOnboarding } from "./onboarding/createOnboarding";
+import type { WalkHud } from "./walk/walk-hud";
 
 inject();
 
@@ -31,13 +32,20 @@ const progressTrack = progressShell.querySelector<HTMLElement>(".progress-track"
 if (!progressTrack) throw new Error("Missing required DOM element: .progress-track");
 
 // ── Initial setup ─────────────────────────────────────────────────────────────
+// Đi từ trang khác qua tab "Kiến Trúc" (/?view=kien-truc): bỏ onboarding, vào thẳng mô hình.
+const skipIntro = new URLSearchParams(location.search).get("view") === "kien-truc";
+if (skipIntro) history.replaceState(null, "", location.pathname + location.hash);
+
 document.title = `${viewerConfig.meta.title} | 3D Viewer`;
-app.classList.add("is-loading", "is-onboarding");
+app.classList.add("is-loading");
+if (!skipIntro) app.classList.add("is-onboarding");
 statusLabel.textContent = viewerConfig.ui.loadingStatus;
 statusMessage.textContent = viewerConfig.ui.preparingStatus;
 progressShell.dataset.mode = "determinate";
-progressFill.style.width = "0%";
-progressValue.textContent = "0%";
+progressFill.style.transform = "scaleX(0)";
+// Màn loading hiện năm thay cho %: 0% = 1927, 100% = 2027.
+const yearFor = (percent: number) => String(1927 + percent);
+progressValue.textContent = yearFor(0);
 
 app.style.setProperty("--bg-top", viewerConfig.scene.background.top);
 app.style.setProperty("--bg-bottom", viewerConfig.scene.background.bottom);
@@ -47,7 +55,6 @@ app.style.setProperty("--bg-glow", viewerConfig.scene.background.glow);
 // ── View state ────────────────────────────────────────────────────────────────
 const startHintBtn    = document.getElementById("start-hint-btn");
 const navKienTruc     = document.getElementById("nav-kien-truc");
-const explorerHint    = document.getElementById("explorer-hint");
 const zoomInBtn       = document.getElementById("zoom-in-btn");
 const zoomOutBtn      = document.getElementById("zoom-out-btn");
 const toggleRotateBtn = document.getElementById("toggle-rotate-btn");
@@ -65,8 +72,13 @@ function enterExplorerView() {
   if (app.classList.contains("view-explorer")) return;
   app.classList.add("view-explorer");
   navKienTruc?.classList.add("active");
+  navKienTruc?.setAttribute("aria-current", "page");
   if (startHintBtn) startHintBtn.style.display = "none";
 }
+
+const DEBUG = new URLSearchParams(location.search).has("debug");
+// Info panel (src/ui/info-panel.ts) đang tạm ẩn; code panel giữ nguyên để mở lại sau.
+const ENABLE_BUILDING_CLICK_PANEL = false as boolean;
 
 // ── Info panel ────────────────────────────────────────────────────────────────
 const panel = createInfoPanel({
@@ -77,7 +89,6 @@ const panel = createInfoPanel({
 
 function selectBuilding(building: (typeof BUILDINGS)[number]) {
   enterExplorerView();
-  if (explorerHint) explorerHint.style.display = "none";
   const panelW = Math.min(680, window.innerWidth * 0.9);
   viewer.focusOnPoint(building.center, panelW / window.innerWidth);
   panel.open(building, BUILDINGS);
@@ -87,18 +98,21 @@ function selectBuilding(building: (typeof BUILDINGS)[number]) {
 // Plays over the whole viewport while the ~18.5 MB campus GLB downloads. The
 // year counter (1927 → 2027) is driven by the real download progress, so it
 // only lands on 2027 once the model is actually on screen behind it.
-const onboarding = createOnboarding({
-  onComplete: () => {
-    // Called as the intro starts its cross-fade, so the page enters in sync.
-    app.classList.remove("is-onboarding");
-  },
-  onRetry: () => {
-    void viewer.load().catch(() => {
-      // Errors are mapped to the UI layer via onError / onStatusChange.
+const onboarding = skipIntro
+  ? null
+  : createOnboarding({
+      onComplete: () => {
+        // Called as the intro starts its cross-fade, so the page enters in sync.
+        app.classList.remove("is-onboarding");
+      },
+      onRetry: () => {
+        void viewer.load().catch(() => {
+          // Errors are mapped to the UI layer via onError / onStatusChange.
+        });
+      },
+      baseUrl: import.meta.env.BASE_URL,
     });
-  },
-  baseUrl: import.meta.env.BASE_URL,
-});
+if (skipIntro) enterExplorerView();
 
 // ── Viewer ────────────────────────────────────────────────────────────────────
 const viewer = createViewer({
@@ -107,10 +121,11 @@ const viewer = createViewer({
   config: viewerConfig,
 
   onObjectClick(point) {
-    if (calibrateMode) {
-      showCalibrationPoint(point);
-      return;
-    }
+    if (DEBUG) console.info("[debug] click:", `[${point.map((n) => Math.round(n)).join(", ")}]`);
+    enterExplorerView();
+    // TẠM TẮT: click model → chọn khu gần nhất + mở info panel. Bật lại: đổi thành true.
+    // Hiện chỉ dùng menu bar phía dưới để bay camera tới từng khu.
+    if (!ENABLE_BUILDING_CLICK_PANEL) return;
     let nearest = BUILDINGS[0];
     let minDist = Infinity;
     for (const b of BUILDINGS) {
@@ -132,15 +147,15 @@ const viewer = createViewer({
   },
 
   onProgress({ progress, loaded, total }) {
-    onboarding.setProgress({ progress, loaded, total });
+    onboarding?.setProgress({ progress, loaded, total });
     statusLabel.textContent = viewerConfig.ui.loadingStatus;
     progressShell.hidden = false;
     progressValue.hidden = false;
 
     if (progress === null) {
       progressShell.dataset.mode = "indeterminate";
-      progressFill.style.width = "45%";
-      progressValue.textContent = "...";
+      progressFill.style.transform = ""; // thanh 45% chạy qua lại do CSS lo
+      progressValue.textContent = "…";
       progressTrack.removeAttribute("aria-valuenow");
       progressTrack.setAttribute("aria-valuetext", viewerConfig.ui.progressFallback);
       statusMessage.textContent = `Đã nhận ${formatFileSize(loaded)} dữ liệu từ model.`;
@@ -149,8 +164,8 @@ const viewer = createViewer({
 
     progressShell.dataset.mode = "determinate";
     const percent = Math.round(progress * 100);
-    progressFill.style.width = `${percent}%`;
-    progressValue.textContent = `${percent}%`;
+    progressFill.style.transform = `scaleX(${percent / 100})`;
+    progressValue.textContent = yearFor(percent);
     progressTrack.setAttribute("aria-valuenow", String(percent));
     progressTrack.removeAttribute("aria-valuetext");
     statusMessage.textContent = total > 0
@@ -175,10 +190,10 @@ const viewer = createViewer({
       statusLabel.textContent = viewerConfig.ui.readyStatus;
       statusMessage.textContent =
         "Dùng các nút điều khiển hoặc thao tác trực tiếp trên mô hình để quan sát bố cục khuôn viên.";
-      progressValue.textContent = "100%";
-      progressFill.style.width = "100%";
+      progressValue.textContent = yearFor(100);
+      progressFill.style.transform = "scaleX(1)";
       errorBanner.hidden = true;
-      onboarding.setModelReady();
+      onboarding?.setModelReady();
       return;
     }
     if (status === "error") {
@@ -205,7 +220,7 @@ const viewer = createViewer({
   },
 
   onError(message) {
-    onboarding.setModelError(message);
+    onboarding?.setModelError(message);
     errorBanner.hidden = false;
     errorBanner.textContent = `${viewerConfig.ui.errorTitle}: ${message}`;
     statusMessage.textContent =
@@ -234,66 +249,108 @@ navKienTruc?.addEventListener("click", (e) => {
   enterExplorerView();
 });
 
-// ── 3D label tracking ─────────────────────────────────────────────────────────
-const explorerOverlay = requireElement("explorer-overlay");
+// ── Walk mode (first-person prototype) ───────────────────────────────────────
+const walkBtn = document.getElementById("walk-btn");
+// HUD + vật lý va chạm chỉ được tải khi người dùng bấm nút đi bộ lần đầu.
+let walkHud: WalkHud | null = null;
+let walkStarting = false;
 
-const labelDefs = BUILDINGS.map((building) => {
-  const el = document.createElement("div");
-  el.className = `blabel blabel--${building.id}`;
-  el.id = building.labelId;
-  el.style.cursor = "pointer";
-  el.style.pointerEvents = "auto";
-
-  el.innerHTML = `
-    <div class="blabel-inner">
-      <span class="blabel-text">${building.label}</span>
-      <div class="blabel-line"></div>
-    </div>
-  `;
-
-  el.addEventListener("click", () => selectBuilding(building));
-  explorerOverlay.appendChild(el);
-
-  return { el, pos: building.labelPos, building };
-});
-
-const campusLabel = document.createElement("div");
-campusLabel.className = `blabel blabel--${CAMPUS_LABEL.id}`;
-campusLabel.innerHTML = `
-  <div class="blabel-inner">
-    <span class="blabel-text">${CAMPUS_LABEL.label}</span>
-    <div class="blabel-line"></div>
-  </div>
-`;
-campusLabel.style.cursor = "pointer";
-campusLabel.addEventListener("click", () => viewer.resetViewAnimated());
-explorerOverlay.appendChild(campusLabel);
-
-viewer.setLabels([
-  ...labelDefs.map(({ el, pos }) => ({ el, pos })),
-  { el: campusLabel, pos: CAMPUS_LABEL.labelPos },
-]);
-
-// ── Geo calibration ───────────────────────────────────────────────────────────
-let calibrationPanel: HTMLElement | null = null;
-
-function showCalibrationPoint(point: [number, number, number]) {
-  const [lon, lat] = viewer.modelToLngLat(point);
-  const entry = `{ model: [${point[0].toFixed(2)}, ${point[2].toFixed(2)}], lngLat: [LON, LAT] },`;
-  console.info(`[calibrate] ${entry}  // ước lượng hiện tại: ${lat.toFixed(6)}, ${lon.toFixed(6)}`);
-
-  if (!calibrationPanel) {
-    calibrationPanel = document.createElement("div");
-    calibrationPanel.className = "calibrate-panel";
-    document.body.appendChild(calibrationPanel);
-  }
-  calibrationPanel.textContent =
-    `Điểm vừa chọn (thay LON, LAT bằng toạ độ thật):\n${entry}\n` +
-    `Ước lượng hiện tại: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+async function getWalkHud(): Promise<WalkHud> {
+  if (walkHud) return walkHud;
+  const { createWalkHud } = await import("./walk/walk-hud");
+  walkHud ??= createWalkHud({
+    mount: app,
+    onExit: () => void leaveWalkMode(),
+    debug: new URLSearchParams(window.location.search).has("walkdebug"),
+  });
+  return walkHud;
 }
 
-if (basemapOverride) {
-  void viewer.setBasemap(basemapOverride);
+async function startWalkMode() {
+  if (walkStarting || viewer.isWalkMode() || !app.classList.contains("is-loaded")) return;
+  walkStarting = true;
+  try {
+    await runWalkMode();
+  } finally {
+    walkStarting = false;
+  }
+}
+
+async function runWalkMode() {
+  enterExplorerView();
+  if (panel.isOpen) panel.close();
+  app.classList.add("view-walk");
+  let hud: WalkHud;
+  try {
+    hud = await getWalkHud();
+  } catch (error) {
+    console.error("[walk] Không tải được module đi bộ", error);
+    app.classList.remove("view-walk");
+    return;
+  }
+  hud.showPreparing();
+  // Cho HUD kịp vẽ "Đang chuẩn bị…" trước khi dựng BVH (chặn main thread).
+  await nextFrame();
+  await nextFrame();
+  try {
+    const entered = await viewer.enterWalkMode(hud.input, (pose) => hud.setPose(pose));
+    if (entered) hud.activate();
+  } catch (error) {
+    console.error("[walk] Không vào được chế độ đi bộ", error);
+    hud.hide();
+    app.classList.remove("view-walk");
+  }
+}
+
+async function leaveWalkMode() {
+  if (!viewer.isWalkMode()) return;
+  walkHud?.hide();
+  await viewer.exitWalkMode();
+  app.classList.remove("view-walk");
+  walkBtn?.focus({ preventScroll: true });
+}
+
+function nextFrame() {
+  return new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+}
+
+walkBtn?.addEventListener("click", (event) => {
+  event.stopPropagation();
+  void startWalkMode();
+});
+
+// ── Bottom zone menu: fly the camera only, no info panel ─────────────────────
+const zoneMenu = requireElement("zone-menu");
+
+for (const building of BUILDINGS) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "zone-bar__item";
+  btn.textContent = building.label;
+  btn.setAttribute("aria-pressed", "false");
+  btn.addEventListener("click", () => {
+    if (panel.isOpen) panel.close();
+    zoneMenu.querySelector("[aria-pressed='true']")?.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-pressed", "true");
+    viewer.focusOnPoint(building.center, 0, true);
+  });
+  zoneMenu.appendChild(btn);
+}
+
+// ── Debug: show each building's center point (open with ?debug) ──────────────
+if (DEBUG) {
+  const overlay = requireElement("explorer-overlay");
+  viewer.setLabels(
+    BUILDINGS.map((b) => {
+      const el = document.createElement("div");
+      el.style.cssText =
+        "position:fixed;transform:translate(-5px,-5px);font:11px monospace;color:#c00;white-space:nowrap;pointer-events:none;z-index:3";
+      el.innerHTML = `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#e00;border:2px solid #fff;vertical-align:middle"></span> ${b.label} [${b.center.join(", ")}]`;
+      overlay.appendChild(el);
+      return { el, pos: b.center };
+    }),
+  );
+  viewer.showDebugGuides(BUILDINGS.map((b) => b.center));
 }
 
 // ── Load ──────────────────────────────────────────────────────────────────────
@@ -301,4 +358,7 @@ void viewer.load().catch(() => {
   // Errors are mapped to the UI layer via onError / onStatusChange.
 });
 
-window.addEventListener("beforeunload", () => viewer.destroy());
+window.addEventListener("beforeunload", () => {
+  walkHud?.dispose();
+  viewer.destroy();
+});

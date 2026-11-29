@@ -1,3 +1,6 @@
+import type { WalkInputSource, WalkPose } from "../walk/walk-controller";
+import type { WalkModeConfig } from "../walk/walk-session";
+
 export type ViewerStatus = "idle" | "loading" | "ready" | "error";
 
 export interface LoadingProgress {
@@ -18,7 +21,16 @@ export interface ViewerApi {
   setBasemap(id: string): Promise<BasemapInfo | null>;
   modelToLngLat(point: [number, number, number]): [number, number];
   setLabels(defs: { el: HTMLElement; pos: [number, number, number] }[]): void;
-  focusOnPoint(center: [number, number, number], panelWidthFraction?: number): void;
+  showDebugGuides(points: [number, number, number][]): void;
+  focusOnPoint(center: [number, number, number], panelWidthFraction?: number, zoomMax?: boolean): void;
+  /**
+   * Bay camera xuống tầm mắt và bật điều khiển góc nhìn thứ nhất. Trả `true`
+   * nếu đã vào được chế độ đi bộ (false nếu bị `exitWalkMode` huỷ giữa chừng).
+   */
+  enterWalkMode(input: WalkInputSource, onPose?: (pose: WalkPose) => void): Promise<boolean>;
+  /** Bay camera về góc nhìn toàn cảnh ban đầu và trả quyền cho OrbitControls. */
+  exitWalkMode(): Promise<void>;
+  isWalkMode(): boolean;
   destroy(): void;
 }
 
@@ -28,7 +40,13 @@ export interface ViewerMeta {
 }
 
 export interface ModelConfig {
+  /** URL tới file model đã mã hoá (sinh bởi `npm run protect:model`). */
   src: string;
+  /** Endpoint cấp khoá giải mã (Vercel Function `api/model-key.ts`). */
+  keyEndpoint: string;
+  /** Kích thước file mã hoá, dùng cho progress khi thiếu Content-Length. */
+  expectedBytes?: number;
+  fitPadding: number;
   initialRotation?: [number, number, number];
   initialScale?: number;
   enableGround: boolean;
@@ -112,6 +130,7 @@ export interface UiTextConfig {
   errorStatus: string;
   errorTitle: string;
   modelLoadError: string;
+  modelKeyError: string;
   decoderLoadError: string;
   resetButton: string;
   autoRotateOn: string;
@@ -184,5 +203,6 @@ export interface ViewerConfig {
   zoom: ZoomConfig;
   context: ContextConfig;
   debug?: ViewerDebugConfig;
+  walk: WalkModeConfig;
   ui: UiTextConfig;
 }

@@ -5,9 +5,11 @@
    narrow screens fall back to a stacked layout over the same photo.
    ──────────────────────────────────────────────────────────────────────────── */
 
+@import "../tokens.css";
+
 :root {
-  --cs-ink: #1b2f82;
-  --cs-paper: #efefef;
+  --cs-ink: var(--ink);
+  --cs-paper: var(--paper);
   --cs-tilt: -9.56deg;
   --cs-serif: "Libertinus Serif", Georgia, "Times New Roman", serif;
   --cs-sans: "Inter", system-ui, sans-serif;
@@ -174,8 +176,8 @@ h1 {
 }
 
 .cs-signup:focus-visible {
-  outline: 2px solid var(--cs-ink);
-  outline-offset: 6px;
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 /* ─── Portrait / narrow screens ──────────────────────────────────────────── */
