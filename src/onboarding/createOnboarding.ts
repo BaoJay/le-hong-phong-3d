@@ -120,12 +120,14 @@ const PHOTOS: readonly PhotoDef[] = [
 
 /** Keep each phrase intact; `null` marks the petal in the year line. */
 const HEADLINE_LINES: readonly (readonly (string | null)[])[] = [
-  ["100 Năm"],
-  ["Lê Hồng Phong"],
-  ["1927", null, "2027."],
-  ["Một thế kỷ"],
-  ["di sản và tri thức."],
+  ["LHP100+"],
+  ["Một thế kỷ tri thức"],
+  ["Một bảo tàng ký ức"],
+  ["1927", null, "2027"],
 ];
+
+/** Dòng mô tả nhỏ dưới tiêu đề, giữ chữ thường. */
+const HEADLINE_SUB = "Dự án tái hiện kiến trúc khuôn viên trường THPT Chuyên Lê Hồng Phong.";
 
 const PROMPT_LINES: readonly (readonly string[])[] = [
   ["bạn có muốn ĐỂ"],
@@ -286,7 +288,7 @@ export function createOnboarding({
 
           <div class="ob-roof" data-ob="roof" aria-hidden="true"></div>
 
-          <div class="ob-headline" data-ob="headline">${headlineHtml}</div>
+          <div class="ob-headline" data-ob="headline">${headlineHtml}<p class="ob-headline__sub">${HEADLINE_SUB.normalize("NFC")}</p></div>
 
           <div class="ob-scroll-hint" data-ob="scroll-hint" aria-hidden="true">
             <span>Cuộn để khám phá</span>

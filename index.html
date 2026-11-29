@@ -65,22 +65,8 @@
         <div class="col-line col-line--right" aria-hidden="true"></div>
 
         <!-- Top navigation -->
-        <header class="topbar">
-          <div class="brand" aria-label="Lê Hồng Phong">100LHP Heritage</div>
-          <nav class="topnav" aria-label="Điều hướng chính">
-            <a class="nav-link" href="#" id="nav-kien-truc">Kiến Trúc</a>
-            <span class="nav-link" aria-disabled="true" title="Sắp ra mắt"
-              >Hoạt Động</span
-            >
-            <span class="nav-link" aria-disabled="true" title="Sắp ra mắt"
-              >Nội Dung</span
-            >
-            <a class="nav-link" href="/con-nguoi/">Con Người</a>
-            <span class="nav-link" aria-disabled="true" title="Sắp ra mắt"
-              >Tiếp Nối</span
-            >
-          </nav>
-        </header>
+        <!-- Nav chung: src/ui/topbar.ts -->
+        <site-topbar></site-topbar>
 
         <!-- Hero content — top left -->
         <main class="hero">
@@ -90,8 +76,8 @@
               MỘT THẾ KỶ <br />HÌNH THÀNH <br />VÀ TIẾP NỐI
             </h1>
             <p class="hero-desc">
-              Nằm giữa lòng Sài Gòn – thành phố không ngừng chuyển mình với nhịp
-              sống hiện đại và năng động – có một ngôi trường vẫn lặng lẽ gìn
+              Nằm giữa lòng Sài Gòn (thành phố không ngừng chuyển mình với nhịp
+              sống hiện đại và năng động), có một ngôi trường vẫn lặng lẽ gìn
               giữ dáng vẻ cổ kính, trang nghiêm của một thời đã xa. Đó là trường
               THPT Chuyên Lê Hồng Phong, tiền thân là Lycée Pétrus Trương Vĩnh
               Ký, thường được biết đến với tên gọi Pétrus Ký.
@@ -117,9 +103,14 @@
       <div class="explorer-overlay" id="explorer-overlay" aria-hidden="true">
         <!-- Bottom zone menu — buttons generated in main.ts -->
         <div class="zone-bar">
-          <p class="zone-bar__hint">
-            Giữ chuột trái để xoay · Giữ chuột phải để pan · Scroll để phóng
-            to/nhỏ
+          <p class="zone-bar__hint zone-bar__hint--mouse">
+            <span>Giữ chuột trái để xoay</span>
+            <span>Giữ chuột phải để pan</span>
+            <span>Scroll để phóng to/nhỏ</span>
+          </p>
+          <p class="zone-bar__hint zone-bar__hint--touch">
+            <span>Một ngón để xoay</span>
+            <span>Hai ngón để phóng to/nhỏ</span>
           </p>
           <nav
             class="zone-bar__menu"
@@ -326,7 +317,7 @@
 
           <div class="info-panel__footer">
             <button class="info-panel__more" type="button">
-              Đọc thêm <span aria-hidden="true">›</span>
+              Đọc thêm
             </button>
           </div>
         </div>

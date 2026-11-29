@@ -7,3 +7,6 @@ dist
 models-src/
 .env*.local
 .vercel
+
+# Hallmark UI/UX skill
+.hallmark/

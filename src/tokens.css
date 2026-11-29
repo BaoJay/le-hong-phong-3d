@@ -24,6 +24,10 @@
   --primary-hover: #072c6b; /* hover của màu chính */
   --faint: #a3a99c; /* chữ rất nhạt: tab chưa chọn, số byte */
   --outline: #231e15; /* viền minh hoạ (cạnh mô hình 3D) */
+  --nav-soon: #8b9184; /* tab "sắp ra mắt": mờ hơn --muted, vẫn đọc được (~3:1) */
+  --on-primary: var(--panel); /* chữ trên nền xanh: kem, không dùng trắng tinh */
+  --col-line: #cfcfc099; /* vạch cột dọc của trang Kiến Trúc */
+  --phrase-dim: #e4e1d4; /* cụm chữ onboarding trước khi sáng lên */
 
   /* Chữ */
   --serif-display:

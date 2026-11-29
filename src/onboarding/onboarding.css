@@ -1,3 +1,7 @@
+/* Hallmark · checked: 2026-11-29 · genre: editorial (inferred)
+ * floor: 0 FAIL (10 before) · fixed: 7a, 27, 48, 67, 64, 24b, 26b, 29
+ * built: the project · redesign: polish · v2.0.0 */
+
 /* ─── Onboarding intro ───────────────────────────────────────────────────────
    Scroll-driven intro that plays while the 18.5 MB campus GLB downloads.
    Ported from the designer's prototype: what the prototype held as inline
@@ -116,20 +120,18 @@
 }
 
 .ob-caption__label {
-  font-family: var(--mono);
-  font-size: 10px;
+  font-family: var(--sans);
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
 .ob-caption__bytes {
-  font-family: var(--mono);
-  font-size: 10px;
+  font-family: var(--sans);
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -182,11 +184,9 @@
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--mono);
-  font-size: 10px;
+  font-family: var(--sans);
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
   color: var(--muted);
   opacity: 0;
   transition: opacity 600ms ease;
@@ -284,7 +284,20 @@
 }
 
 .ob-phrase {
-  color: #e4e1d4;
+  color: var(--phrase-dim);
+}
+
+/* Dòng mô tả dưới tiêu đề: chữ thường, cỡ đọc, đi cùng tiêu đề khi cuộn. */
+.ob-headline__sub {
+  max-width: 26rem;
+  margin: 1.5rem auto 0;
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+  text-wrap: balance;
+  color: var(--muted);
 }
 
 .ob-petal {
@@ -345,12 +358,12 @@
 }
 
 .ob-btn {
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-ctl);
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
-  padding: 10px 20px;
+  padding: 8px 20px;
   transition:
     background 200ms ease,
     border-color 200ms ease;
@@ -358,7 +371,7 @@
 
 .ob-btn--primary {
   background: var(--ink);
-  color: #ffffff;
+  color: var(--on-primary);
   box-shadow: var(--shadow-sm);
 }
 
@@ -369,8 +382,12 @@
 .ob-btn--ghost {
   background: var(--chip);
   color: var(--ink);
-  border: 1px solid var(--chip-rule);
-  padding: 9px 18px;
+  border-color: var(--chip-rule);
+}
+
+.ob-btn:active,
+.ob-skip:active {
+  transform: translateY(1px);
 }
 
 .ob-btn--ghost:hover {
@@ -393,9 +410,7 @@
   z-index: 3;
   border: 1px solid var(--chip-rule);
   border-radius: var(--radius-ctl);
-  background: #fbfaf1d9;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--chip);
   color: var(--muted);
   font-family: var(--sans);
   font-size: 12px;
@@ -452,10 +467,7 @@
   list-style: none;
   border: 1px solid var(--chip-rule);
   border-radius: var(--radius-ctl);
-  background: #fbfaf1d9;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  letter-spacing: 0.06em;
+  background: var(--chip);
   padding: 0.4rem 0.95rem;
 }
 
@@ -523,5 +535,12 @@
     top: 1rem;
     left: 1rem;
     max-width: calc(100vw - 2rem);
+  }
+}
+
+/* Hệ thống bật giảm chuyển động: tắt mũi tên nhún, kể cả trước khi JS gắn class. */
+@media (prefers-reduced-motion: reduce) {
+  .ob-scroll-hint svg {
+    animation: none;
   }
 }

@@ -42,7 +42,7 @@ if (!skipIntro) app.classList.add("is-onboarding");
 statusLabel.textContent = viewerConfig.ui.loadingStatus;
 statusMessage.textContent = viewerConfig.ui.preparingStatus;
 progressShell.dataset.mode = "determinate";
-progressFill.style.width = "0%";
+progressFill.style.transform = "scaleX(0)";
 // Màn loading hiện năm thay cho %: 0% = 1927, 100% = 2027.
 const yearFor = (percent: number) => String(1927 + percent);
 progressValue.textContent = yearFor(0);
@@ -64,6 +64,7 @@ function enterExplorerView() {
   if (app.classList.contains("view-explorer")) return;
   app.classList.add("view-explorer");
   navKienTruc?.classList.add("active");
+  navKienTruc?.setAttribute("aria-current", "page");
   if (startHintBtn) startHintBtn.style.display = "none";
 }
 
@@ -145,7 +146,7 @@ const viewer = createViewer({
 
     if (progress === null) {
       progressShell.dataset.mode = "indeterminate";
-      progressFill.style.width = "45%";
+      progressFill.style.transform = ""; // thanh 45% chạy qua lại do CSS lo
       progressValue.textContent = "…";
       progressTrack.removeAttribute("aria-valuenow");
       progressTrack.setAttribute("aria-valuetext", viewerConfig.ui.progressFallback);
@@ -155,7 +156,7 @@ const viewer = createViewer({
 
     progressShell.dataset.mode = "determinate";
     const percent = Math.round(progress * 100);
-    progressFill.style.width = `${percent}%`;
+    progressFill.style.transform = `scaleX(${percent / 100})`;
     progressValue.textContent = yearFor(percent);
     progressTrack.setAttribute("aria-valuenow", String(percent));
     progressTrack.removeAttribute("aria-valuetext");
@@ -182,7 +183,7 @@ const viewer = createViewer({
       statusMessage.textContent =
         "Dùng các nút điều khiển hoặc thao tác trực tiếp trên mô hình để quan sát bố cục khuôn viên.";
       progressValue.textContent = yearFor(100);
-      progressFill.style.width = "100%";
+      progressFill.style.transform = "scaleX(1)";
       errorBanner.hidden = true;
       onboarding?.setModelReady();
       return;
