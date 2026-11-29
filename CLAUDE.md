@@ -43,7 +43,7 @@ Query param để debug: `?debug` (log toạ độ khi click), `?walkdebug` (to�
 ## Skills
 
 - Mọi task code (viết, sửa, refactor, review): dùng skill `ponytail` — thay đổi nhỏ nhất giải quyết trọn vấn đề, trả lời ngắn gọn.
-- Task UI/UX (giao diện, layout, màu, typography, animation, responsive, accessibility): dùng thêm skill `ui-ux-pro-max`.
+- Task UI/UX (giao diện, layout, màu, typography, animation, responsive, accessibility): dùng thêm skill `hallmark`. Với trang/UI đã có sẵn, dùng `hallmark redesign <path>` (giữ nội dung và wiring) hoặc `hallmark audit <path>` (chỉ báo cáo).
 
 ## Quy trình
 
