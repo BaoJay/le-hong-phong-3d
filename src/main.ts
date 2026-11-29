@@ -1,6 +1,6 @@
 import "./styles.css";
 import { inject } from "@vercel/analytics";
-import { BUILDINGS, CAMPUS_LABEL } from "./data/buildings";
+import { BUILDINGS } from "./data/buildings";
 import { createInfoPanel } from "./ui/info-panel";
 import { formatFileSize } from "./utils/format";
 import { viewerConfig } from "./config/viewer-config";
@@ -121,6 +121,10 @@ const viewer = createViewer({
   config: viewerConfig,
 
   onObjectClick(point) {
+    if (calibrateMode) {
+      showCalibrationPoint(point);
+      return;
+    }
     if (DEBUG) console.info("[debug] click:", `[${point.map((n) => Math.round(n)).join(", ")}]`);
     enterExplorerView();
     // TẠM TẮT: click model → chọn khu gần nhất + mở info panel. Bật lại: đổi thành true.
@@ -208,7 +212,6 @@ const viewer = createViewer({
 
   onZoomChange(zoom) {
     if (zoomLevelOutput) zoomLevelOutput.textContent = `z${zoom.toFixed(1)}`;
-    app.classList.toggle("is-zoomed-out", zoom < viewerConfig.zoom.modelFade[1]);
   },
 
   onBasemapChange(basemap) {
@@ -351,6 +354,28 @@ if (DEBUG) {
     }),
   );
   viewer.showDebugGuides(BUILDINGS.map((b) => b.center));
+}
+
+// ── Geo calibration ───────────────────────────────────────────────────────────
+let calibrationPanel: HTMLElement | null = null;
+
+function showCalibrationPoint(point: [number, number, number]) {
+  const [lon, lat] = viewer.modelToLngLat(point);
+  const entry = `{ model: [${point[0].toFixed(2)}, ${point[2].toFixed(2)}], lngLat: [LON, LAT] },`;
+  console.info(`[calibrate] ${entry}  // ước lượng hiện tại: ${lat.toFixed(6)}, ${lon.toFixed(6)}`);
+
+  if (!calibrationPanel) {
+    calibrationPanel = document.createElement("div");
+    calibrationPanel.className = "calibrate-panel";
+    document.body.appendChild(calibrationPanel);
+  }
+  calibrationPanel.textContent =
+    `Điểm vừa chọn (thay LON, LAT bằng toạ độ thật):\n${entry}\n` +
+    `Ước lượng hiện tại: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+}
+
+if (basemapOverride) {
+  void viewer.setBasemap(basemapOverride);
 }
 
 // ── Load ──────────────────────────────────────────────────────────────────────

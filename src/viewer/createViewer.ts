@@ -38,6 +38,8 @@ import { loadProtectedModel, ModelKeyError } from "./protected-model";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { WalkSession } from "../walk/walk-session";
 import type { WalkInputSource, WalkPose } from "../walk/walk-controller";
+import { createContextLayer, smoothstep } from "./context-layer";
+import { createGeoTransform } from "./geo";
 import type {
   BasemapInfo,
   LoadingProgress,
@@ -352,9 +354,13 @@ export function createViewer({
     const refPos = camAnim ? camAnim.endPos : camera.position;
     const refTarget = camAnim ? camAnim.endTarget : controls.target;
     const dir = new Vector3().subVectors(refPos, refTarget).normalize();
+    // Luôn dừng ở mức zoom đã hiện rõ GLB.
     const newDist = zoomMax
       ? controls.minDistance
-      : Math.max(refPos.distanceTo(refTarget) * 0.38, controls.minDistance * 2);
+      : Math.min(
+          Math.max(refPos.distanceTo(refTarget) * 0.38, controls.minDistance * 2),
+          zoomToUnits(config.zoom.modelFade[1] + 0.5),
+        );
 
     // Shift target rightward so the building stays centered in the viewport
     // area left of the info panel (panelWidthFraction = panel px / viewport px).
@@ -420,6 +426,9 @@ export function createViewer({
 
   let initialViewState: InitialViewState | null = null;
   let modelRoot: Group | null = null;
+  let fadeMaterials: FadeMaterial[] = [];
+  let modelFade = 1;
+  let lastEmittedZoom = Number.NaN;
   let modelBounds: Box3 | null = null;
 
   // ── Walk mode (first-person) ─────────────────────────────────────────────
@@ -638,7 +647,10 @@ export function createViewer({
       controls.update(deltaTime);
     }
 
-    if (!walkHasCamera) updateTrackedLabels();
+    if (!walkHasCamera) {
+      updateZoomState();
+      updateTrackedLabels();
+    }
     renderer.render(scene, camera);
   };
 

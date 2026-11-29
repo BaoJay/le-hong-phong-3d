@@ -63,6 +63,37 @@ export const viewerConfig: ViewerConfig = {
     stopAutoRotateOnInteract: true,
     orbitTarget: [50, 0, -80], // Tâm xoay tại tim sân trường khu A
   },
+  geo: {
+    // Thêm >= 2 điểm (lấy toạ độ model bằng `?calibrate`) để thay cho estimate.
+    controlPoints: [],
+    // Ước lượng thô: vị trí trường ±200 m, hướng bắc chưa kiểm chứng, và giả
+    // định file export theo mm trong khi node scale 0.01 coi đó là cm.
+    estimate: {
+      lngLat: [106.6825, 10.7612],
+      model: [290, -807],
+      metersPerUnit: 0.1,
+      rotationDeg: 0,
+    },
+  },
+  zoom: {
+    tileSize: 512,
+    min: 13,
+    max: 20.5,
+    initial: 18, // Khớp khung nhìn cũ (~3.500 đơn vị) với scale ước lượng
+    modelFade: [15.5, 16],
+    contextGhost: [16, 17],
+    ghostOpacity: 0.3,
+    maxPanMeters: 1200,
+  },
+  context: {
+    basemapManifest: `${baseUrl}context/basemaps.json`,
+    defaultBasemap: "now",
+    blocks: `${baseUrl}context/blocks.geojson`,
+    groundY: 0,
+    blockColor: "#f4f2ed",
+    blockEdgeColor: "#8c8c8c",
+    defaultBlockHeight: 9,
+  },
   walk: {
     // Điểm xuất phát: tim sân trường khu A, nhìn về dãy nhà A.
     // Mở trang với `?walkdebug` rồi nhấn C để chép toạ độ đang đứng.
