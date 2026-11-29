@@ -59,6 +59,14 @@ const zoomInBtn       = document.getElementById("zoom-in-btn");
 const zoomOutBtn      = document.getElementById("zoom-out-btn");
 const toggleRotateBtn = document.getElementById("toggle-rotate-btn");
 const perspectiveBtn  = document.getElementById("perspective-btn");
+const zoomLevelOutput = document.getElementById("zoom-level");
+const mapAttribution  = document.getElementById("map-attribution");
+
+// `?calibrate`: click lên model để lấy toạ độ cho geo.controlPoints.
+// `?basemap=<id>`: xem thử một basemap khác trong public/context/basemaps.json.
+const searchParams = new URLSearchParams(window.location.search);
+const calibrateMode = searchParams.has("calibrate");
+const basemapOverride = searchParams.get("basemap");
 
 function enterExplorerView() {
   if (app.classList.contains("view-explorer")) return;
@@ -113,6 +121,10 @@ const viewer = createViewer({
   config: viewerConfig,
 
   onObjectClick(point) {
+    if (calibrateMode) {
+      showCalibrationPoint(point);
+      return;
+    }
     if (DEBUG) console.info("[debug] click:", `[${point.map((n) => Math.round(n)).join(", ")}]`);
     enterExplorerView();
     // TẠM TẮT: click model → chọn khu gần nhất + mở info panel. Bật lại: đổi thành true.
@@ -196,6 +208,18 @@ const viewer = createViewer({
       progressShell.hidden = true;
       progressValue.hidden = true;
     }
+  },
+
+  onZoomChange(zoom) {
+    if (zoomLevelOutput) zoomLevelOutput.textContent = `z${zoom.toFixed(1)}`;
+  },
+
+  onBasemapChange(basemap) {
+    if (!mapAttribution) return;
+    mapAttribution.hidden = !basemap;
+    mapAttribution.textContent = basemap
+      ? `${basemap.label} · ${basemap.attribution}`
+      : "";
   },
 
   onError(message) {
@@ -330,6 +354,28 @@ if (DEBUG) {
     }),
   );
   viewer.showDebugGuides(BUILDINGS.map((b) => b.center));
+}
+
+// ── Geo calibration ───────────────────────────────────────────────────────────
+let calibrationPanel: HTMLElement | null = null;
+
+function showCalibrationPoint(point: [number, number, number]) {
+  const [lon, lat] = viewer.modelToLngLat(point);
+  const entry = `{ model: [${point[0].toFixed(2)}, ${point[2].toFixed(2)}], lngLat: [LON, LAT] },`;
+  console.info(`[calibrate] ${entry}  // ước lượng hiện tại: ${lat.toFixed(6)}, ${lon.toFixed(6)}`);
+
+  if (!calibrationPanel) {
+    calibrationPanel = document.createElement("div");
+    calibrationPanel.className = "calibrate-panel";
+    document.body.appendChild(calibrationPanel);
+  }
+  calibrationPanel.textContent =
+    `Điểm vừa chọn (thay LON, LAT bằng toạ độ thật):\n${entry}\n` +
+    `Ước lượng hiện tại: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+}
+
+if (basemapOverride) {
+  void viewer.setBasemap(basemapOverride);
 }
 
 // ── Load ──────────────────────────────────────────────────────────────────────
