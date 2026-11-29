@@ -1,5 +1,6 @@
 /* Hallmark · checked: 2026-11-29 · genre: editorial (inferred)
  * floor: 28 FAIL before, 3 reported after (26a: CSS is imported from main.ts, the linter reads index.html alone; 62: the hero is hidden by design in the explorer view, visible with scripting off; 44d: structural) · fixed: 7a, 10a, 15, 19, 26a, 26b, 34, 40, 48, 49a, 63, 64, 67, 29, F3, F22, F24 · structural: 44d, 58 printed
+ * waive 40: tab "sắp ra mắt" là điều khiển bị vô hiệu (aria-disabled), WCAG 1.4.3 miễn tương phản; chủ dự án muốn nó mờ hơn tab đang dùng
  * waive 37: the fourth family (JetBrains Mono) is the walk-mode HUD's figure face, loaded lazily on this page
  * built: the project · redesign: polish · v2.0.0 */
 @import "./tokens.css";
@@ -271,6 +272,8 @@ button:disabled,
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
   user-select: none;
 }
 
@@ -323,7 +326,7 @@ button:disabled,
 
 /* Mục chưa có trang: hiện mờ, không phải link. */
 .nav-link[aria-disabled="true"] {
-  color: var(--muted);
+  color: var(--nav-soon);
   font-weight: 500;
   cursor: default;
 }
@@ -913,6 +916,11 @@ button:disabled,
 @media (max-width: 600px) {
   .topnav {
     display: none;
+  }
+
+  .brand {
+    font-size: 21px;
+    letter-spacing: 0.04em;
   }
 
   .hero {

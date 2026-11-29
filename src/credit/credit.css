@@ -48,10 +48,6 @@
   z-index: 3;
 }
 
-.credit-page a.brand {
-  text-decoration: none;
-}
-
 .stage {
   position: relative;
   flex: 1;

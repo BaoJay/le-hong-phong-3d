@@ -64,6 +64,7 @@ function enterExplorerView() {
   if (app.classList.contains("view-explorer")) return;
   app.classList.add("view-explorer");
   navKienTruc?.classList.add("active");
+  navKienTruc?.setAttribute("aria-current", "page");
   if (startHintBtn) startHintBtn.style.display = "none";
 }
 
