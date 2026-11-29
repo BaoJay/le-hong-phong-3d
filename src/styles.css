@@ -1,3 +1,7 @@
+/* Hallmark · checked: 2026-11-29 · genre: editorial (inferred)
+ * floor: 28 FAIL before, 3 reported after (26a: CSS is imported from main.ts, the linter reads index.html alone; 62: the hero is hidden by design in the explorer view, visible with scripting off; 44d: structural) · fixed: 7a, 10a, 15, 19, 26a, 26b, 34, 40, 48, 49a, 63, 64, 67, 29, F3, F22, F24 · structural: 44d, 58 printed
+ * waive 37: the fourth family (JetBrains Mono) is the walk-mode HUD's figure face, loaded lazily on this page
+ * built: the project · redesign: polish · v2.0.0 */
 @import "./tokens.css";
 
 /* ─── Reset ─────────────────────────────────────────────────────────────── */
@@ -13,6 +17,7 @@
 html,
 body {
   height: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -32,6 +37,17 @@ canvas {
 button {
   font: inherit;
   cursor: pointer;
+}
+
+/* Vòng focus mặc định cho mọi phần tử tương tác, hiện ngay, không transition. */
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: default;
 }
 
 /* ─── App root ───────────────────────────────────────────────────────────── */
@@ -90,7 +106,7 @@ button {
   top: 52%;
   left: 64%;
   z-index: 1;
-  width: min(30rem, calc(100vw - 2.5rem));
+  width: min(30rem, calc(100% - 2.5rem));
   padding: 2.5rem 2rem;
   display: flex;
   flex-direction: column;
@@ -126,11 +142,9 @@ button {
 }
 
 .loading-title {
-  font-family: var(--mono);
-  font-size: 11px;
+  font-family: var(--sans);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--rust);
 }
 
@@ -170,10 +184,12 @@ button {
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 0;
+  width: 100%;
   height: 2px;
   background: var(--primary);
-  transition: width 180ms ease;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 180ms ease;
 }
 
 .progress-shell[data-mode="indeterminate"] .progress-fill {
@@ -185,11 +201,11 @@ button {
   display: flex;
   justify-content: space-between;
   margin-top: 0.45rem;
-  font-family: var(--mono);
-  font-size: 10px;
+  font-family: var(--sans);
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
 }
 
 .loading-message {
@@ -225,7 +241,7 @@ button {
   top: 0;
   bottom: 0;
   width: 1px;
-  background: #cfcfc099;
+  background: var(--col-line);
   pointer-events: none;
   z-index: 10;
 }
@@ -246,9 +262,7 @@ button {
   justify-content: space-between;
   padding: 1.1rem 7.5rem;
   border-bottom: 1px solid var(--rule);
-  background: #f6f3e9c7;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--paper);
 }
 
 .brand {
@@ -268,20 +282,15 @@ button {
 
 .nav-link {
   text-decoration: none;
-  color: var(--muted);
+  color: var(--outline);
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.01em;
-  /* Always reserve pill geometry so only visual props need to animate */
+  white-space: nowrap;
   padding: 0.3rem 0.9rem;
   border-radius: 999px;
   background: transparent;
-  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
-  transition:
-    opacity 200ms ease,
-    color 200ms ease,
-    background 300ms ease,
-    box-shadow 300ms ease;
+  /* Chỉ transition màu chữ; vòng focus (box-shadow) phải hiện ngay. */
+  transition: color 200ms ease;
   position: relative;
 }
 
@@ -314,7 +323,8 @@ button {
 
 /* Mục chưa có trang: hiện mờ, không phải link. */
 .nav-link[aria-disabled="true"] {
-  color: var(--faint);
+  color: var(--muted);
+  font-weight: 500;
   cursor: default;
 }
 .nav-link[aria-disabled="true"]::after {
@@ -338,11 +348,10 @@ button {
 .year-badge {
   display: inline-flex;
   align-items: center;
-  font-family: var(--mono);
-  font-size: 12px;
+  font-family: var(--sans);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
   color: var(--rust);
   /* Nền kem đặc để lưới chấm không chạy xuyên qua chữ nhỏ. */
   padding: 0.3rem 0.7rem;
@@ -362,6 +371,9 @@ button {
   letter-spacing: -0.05em;
   color: var(--ink);
   margin-bottom: 1.1rem;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .hero-desc {
@@ -371,15 +383,12 @@ button {
   line-height: 1.5;
   color: var(--muted);
   max-width: 30rem;
-  /* Lớp kính mờ: nền kem bán trong suốt + làm nhòe mô hình phía sau,
-     để chữ nghiêng không chìm vào các khối nhà trắng. */
+  /* Nền kem đặc để chữ nghiêng không chìm vào các khối nhà trắng phía sau. */
   padding: 0.85rem 1.1rem;
   border: 1px solid var(--chip-rule);
   border-radius: var(--radius-card);
-  background: #fffcf3d1;
+  background: var(--panel);
   box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(8px) saturate(1.05);
-  -webkit-backdrop-filter: blur(8px) saturate(1.05);
 }
 
 /* ─── Start hint — bottom right ──────────────────────────────────────────── */
@@ -403,11 +412,9 @@ button {
 }
 
 .start-label {
-  font-family: var(--mono);
-  font-size: 10px;
+  font-family: var(--sans);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -470,11 +477,32 @@ button {
   gap: 0.6rem;
 }
 .zone-bar__hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 0;
   font-family: var(--serif);
   font-style: italic;
   font-size: 15px;
   color: var(--muted);
   text-align: center;
+}
+.zone-bar__hint span + span {
+  margin-left: 0.75rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--rule);
+}
+/* Máy cảm ứng thấy hướng dẫn chạm, máy có chuột thấy hướng dẫn chuột. */
+.zone-bar__hint--touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .zone-bar__hint--mouse {
+    display: none;
+  }
+  .zone-bar__hint--touch {
+    display: flex;
+  }
 }
 .zone-bar__menu {
   display: flex;
@@ -511,7 +539,13 @@ button {
 }
 .zone-bar__item[aria-pressed="true"] {
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
+}
+.zone-bar__item:active,
+.zoom-btn:active,
+.info-panel__close:active,
+.info-panel__more:active {
+  transform: translateY(1px);
 }
 .zone-bar__item:focus-visible {
   outline: none;
@@ -543,9 +577,7 @@ button {
   align-items: center;
   justify-content: center;
   color: var(--ink);
-  transition:
-    background 150ms ease,
-    box-shadow 150ms ease;
+  transition: background 150ms ease;
 }
 .zoom-btn:hover {
   background: var(--chip-hover);
@@ -565,7 +597,7 @@ button {
 .zoom-btn--walk {
   background: var(--primary);
   border-color: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
 }
 .zoom-btn--walk:hover {
   background: var(--primary-hover);
@@ -591,7 +623,6 @@ button {
   z-index: 30;
   transform: translateX(100%);
   transition: transform 0.44s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: -16px 0 60px #4d54361f;
   display: none;
   flex-direction: row;
 }
@@ -720,6 +751,9 @@ button {
   line-height: 1.05;
   color: var(--ink);
   margin: 3.5rem 0 0;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .info-panel__text-block {
@@ -733,7 +767,7 @@ button {
   line-height: 1.65;
   color: var(--muted);
   margin: 0;
-  text-align: justify;
+  text-align: left;
 }
 
 /* Stats grid */
@@ -760,20 +794,19 @@ button {
 }
 
 .info-panel__stats dt {
-  font-family: var(--mono);
-  font-size: 10px;
+  font-family: var(--sans);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
   color: var(--muted);
   margin-bottom: 0.3rem;
 }
 
 .info-panel__stats dd {
-  font-family: var(--mono);
-  font-size: 1.6rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-family: var(--serif-display);
+  font-size: 1.9rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
   color: var(--ink);
   margin: 0;
   line-height: 1.1;
@@ -791,7 +824,7 @@ button {
   align-items: center;
   gap: 0.4rem;
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   border: none;
   border-radius: var(--radius-ctl);
   padding: 0.75rem 1.4rem;
@@ -828,8 +861,18 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .progress-shell[data-mode="indeterminate"] .progress-fill {
+  .progress-shell[data-mode="indeterminate"] .progress-fill,
+  .click-icon {
     animation: none;
+  }
+  .page-layout,
+  .hero,
+  .start-hint,
+  .explorer-overlay,
+  .info-panel,
+  .viewer-loading,
+  .progress-fill {
+    transition-duration: 0.01ms;
   }
 }
 
@@ -859,6 +902,12 @@ button {
     right: 2rem;
     bottom: 2rem;
   }
+
+  /* Cột nút về sát mép phải, không đè giữa mô hình. */
+  .zoom-controls {
+    right: 1rem;
+    transform: translateY(-50%);
+  }
 }
 
 @media (max-width: 600px) {
@@ -882,5 +931,13 @@ button {
   .start-hint {
     right: 1.25rem;
     bottom: 1.5rem;
+  }
+
+  .zoom-controls {
+    right: 0.75rem;
+  }
+
+  .zone-bar__menu {
+    mask-image: linear-gradient(to right, var(--ink) 82%, transparent);
   }
 }
