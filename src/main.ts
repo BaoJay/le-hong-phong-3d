@@ -7,6 +7,7 @@ import { viewerConfig } from "./config/viewer-config";
 import { createViewer } from "./viewer/createViewer";
 import { createOnboarding } from "./onboarding/createOnboarding";
 import type { WalkHud } from "./walk/walk-hud";
+import type { BasemapInfo } from "./viewer/types";
 
 inject();
 
@@ -61,6 +62,7 @@ const toggleRotateBtn = document.getElementById("toggle-rotate-btn");
 const perspectiveBtn  = document.getElementById("perspective-btn");
 const zoomLevelOutput = document.getElementById("zoom-level");
 const mapAttribution  = document.getElementById("map-attribution");
+const mapTimeline     = requireElement("map-timeline");
 
 // `?calibrate`: click lên model để lấy toạ độ cho geo.controlPoints.
 // `?basemap=<id>`: xem thử một basemap khác trong public/context/basemaps.json.
@@ -215,6 +217,9 @@ const viewer = createViewer({
   },
 
   onBasemapChange(basemap) {
+    for (const btn of mapTimeline.children) {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-id") === basemap?.id));
+    }
     if (!mapAttribution) return;
     mapAttribution.hidden = !basemap;
     mapAttribution.textContent = basemap
@@ -374,14 +379,39 @@ function showCalibrationPoint(point: [number, number, number]) {
     `Ước lượng hiện tại: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
 }
 
-if (basemapOverride) {
-  void viewer.setBasemap(basemapOverride);
-}
-
 // ── Load ──────────────────────────────────────────────────────────────────────
 void viewer.load().catch(() => {
   // Errors are mapped to the UI layer via onError / onStatusChange.
 });
+
+// Gọi sau load(): setBasemap chờ manifest mà load() bắt đầu tải.
+if (basemapOverride) {
+  void viewer.setBasemap(basemapOverride);
+}
+
+// ── Timeline bản đồ: 1923 → hiện tại ─────────────────────────────────────────
+fetch(viewerConfig.context.basemapManifest)
+  .then((res) => (res.ok ? (res.json() as Promise<{ basemaps: BasemapInfo[] }>) : null))
+  .then((manifest) => {
+    const basemaps = manifest?.basemaps ?? [];
+    if (basemaps.length < 2) return;
+    for (const basemap of basemaps) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "zone-bar__item";
+      btn.dataset.id = basemap.id;
+      btn.textContent = String(basemap.year);
+      btn.title = basemap.label;
+      btn.setAttribute("aria-label", basemap.label);
+      btn.setAttribute("aria-pressed", String(basemap.id === viewerConfig.context.defaultBasemap));
+      btn.addEventListener("click", () => void viewer.setBasemap(basemap.id));
+      mapTimeline.appendChild(btn);
+    }
+    mapTimeline.hidden = false;
+  })
+  .catch(() => {
+    // Không có manifest thì viewer cũng bỏ qua basemap; ẩn luôn timeline.
+  });
 
 window.addEventListener("beforeunload", () => {
   walkHud?.dispose();

@@ -40,10 +40,9 @@
       "id": "now",
       "label": "Bản đồ hiện tại",
       "year": 2026,
-      "url": "https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
-      "zoom": 17,
-      "tileSize": 512,
-      "attribution": "© OpenStreetMap contributors © CARTO"
+      "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      "zoom": 18,
+      "attribution": "© OpenStreetMap contributors"
     }
   ]
 }
