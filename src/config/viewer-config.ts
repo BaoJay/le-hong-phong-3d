@@ -61,7 +61,7 @@ export const viewerConfig: ViewerConfig = {
     enablePan: true,
     dampingFactor: 0.06,
     stopAutoRotateOnInteract: true,
-    orbitTarget: [50, 0, -80], // Tâm xoay tại tim sân trường khu A
+    orbitTarget: [41, 0, -60], // Tâm xoay tại tim sân trường khu A
   },
   geo: {
     // Thêm >= 2 điểm (lấy toạ độ model bằng `?calibrate`) để thay cho estimate.
@@ -77,11 +77,12 @@ export const viewerConfig: ViewerConfig = {
   },
   zoom: {
     tileSize: 512,
-    min: 13,
-    max: 20.5,
-    initial: 18, // Khớp khung nhìn cũ (~3.500 đơn vị) với scale ước lượng
-    modelFade: [15.5, 16],
-    contextGhost: [16, 17],
+    min: 20,
+    max: 23.5,
+    initial: 22,
+    focus: 23, // Mức zoom khi click vào một khu
+    modelFade: [20.5, 21.5], // Mức zoom để model dần mờ đi khi ra xa
+    contextGhost: [20.5, 21.5],
     ghostOpacity: 0.3,
     maxPanMeters: 1200,
   },

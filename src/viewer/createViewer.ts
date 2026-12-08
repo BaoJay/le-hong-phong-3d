@@ -73,8 +73,8 @@ interface CreateViewerOptions extends ViewerCallbacks {
   config: ViewerConfig;
 }
 
-// near/far và fog đi theo khoảng cách camera → tâm orbit, vì zoom z13–z20
-// trải hơn 100 lần khoảng cách.
+// near/far và fog đi theo khoảng cách camera → tâm orbit, vì zoom z20–z23.5
+// trải 11 lần khoảng cách.
 const CAMERA_NEAR_DIVISOR = 100;
 const CAMERA_FAR_MULTIPLIER = 40;
 const CAMERA_CLIP_UPDATE_RATIO = 0.02;
@@ -302,7 +302,10 @@ export function createViewer({
   // Debug only: ground grid (2 m cells, 10 m major lines) + vertical red rays,
   // all drawn on top of the model (depthTest off) so nothing hides them.
   function showDebugGuides(points: [number, number, number][]) {
-    for (const [divisions, opacity] of [[300, 0.25], [60, 0.6]] as const) {
+    for (const [divisions, opacity] of [
+      [300, 0.25],
+      [60, 0.6],
+    ] as const) {
       const grid = new GridHelper(600, divisions, 0x0066ff, 0x0066ff);
       const mat = grid.material as LineBasicMaterial;
       Object.assign(mat, { transparent: true, opacity, depthTest: false });
@@ -310,10 +313,16 @@ export function createViewer({
       scene.add(grid);
     }
     worldAxes.visible = true;
-    const material = new LineBasicMaterial({ color: 0xff0000, depthTest: false });
+    const material = new LineBasicMaterial({
+      color: 0xff0000,
+      depthTest: false,
+    });
     for (const [x, y, z] of points) {
       const line = new Line(
-        new BufferGeometry().setFromPoints([new Vector3(x, y, z), new Vector3(x, y + 200, z)]),
+        new BufferGeometry().setFromPoints([
+          new Vector3(x, y, z),
+          new Vector3(x, y + 200, z),
+        ]),
         material,
       );
       line.renderOrder = 999;
@@ -354,13 +363,9 @@ export function createViewer({
     const refPos = camAnim ? camAnim.endPos : camera.position;
     const refTarget = camAnim ? camAnim.endTarget : controls.target;
     const dir = new Vector3().subVectors(refPos, refTarget).normalize();
-    // Luôn dừng ở mức zoom đã hiện rõ GLB.
     const newDist = zoomMax
       ? controls.minDistance
-      : Math.min(
-          Math.max(refPos.distanceTo(refTarget) * 0.38, controls.minDistance * 2),
-          zoomToUnits(config.zoom.modelFade[1] + 0.5),
-        );
+      : zoomToUnits(config.zoom.focus);
 
     // Shift target rightward so the building stays centered in the viewport
     // area left of the info panel (panelWidthFraction = panel px / viewport px).
@@ -549,9 +554,15 @@ export function createViewer({
 
     const distance = camera.position.distanceTo(controls.target);
     const nextNear = Math.max(distance / CAMERA_NEAR_DIVISOR, 0.01);
-    if (Math.abs(nextNear - camera.near) > camera.near * CAMERA_CLIP_UPDATE_RATIO) {
+    if (
+      Math.abs(nextNear - camera.near) >
+      camera.near * CAMERA_CLIP_UPDATE_RATIO
+    ) {
       camera.near = nextNear;
-      camera.far = Math.max(distance * CAMERA_FAR_MULTIPLIER, config.camera.far);
+      camera.far = Math.max(
+        distance * CAMERA_FAR_MULTIPLIER,
+        config.camera.far,
+      );
       camera.updateProjectionMatrix();
     }
     if (scene.fog instanceof Fog) {
@@ -561,7 +572,9 @@ export function createViewer({
 
     const zoom = unitsToZoom(distance);
     contextLayer.setZoom(zoom);
-    setModelFade(smoothstep(config.zoom.modelFade[0], config.zoom.modelFade[1], zoom));
+    setModelFade(
+      smoothstep(config.zoom.modelFade[0], config.zoom.modelFade[1], zoom),
+    );
     if (!(Math.abs(zoom - lastEmittedZoom) < ZOOM_CHANGE_EPSILON)) {
       lastEmittedZoom = zoom;
       onZoomChange?.(zoom);
@@ -777,7 +790,8 @@ export function createViewer({
 
     // Khoảng cách ban đầu theo zoom như web map. Màn hình dọc lùi thêm để bề
     // ngang vẫn chứa đủ khuôn viên như cách fit theo chiều ngang trước đây.
-    const initialZoom = config.zoom.initial + Math.min(0, Math.log2(camera.aspect));
+    const initialZoom =
+      config.zoom.initial + Math.min(0, Math.log2(camera.aspect));
     const initialDistance = zoomToUnits(initialZoom);
 
     // Hướng đặt camera ban đầu so với tâm orbit, lấy từ config viewer-config.ts, fitDirection: [1.25, 0.72, 1.4]
@@ -1039,7 +1053,9 @@ function removeFaces(root: Object3D, filters: ModelFaceFilter[]) {
     }
 
     if (removed === 0) {
-      console.warn(`[model] removeFaces: không có tam giác nào của "${child.name}" khớp UV ${filter.uv.join(", ")}.`);
+      console.warn(
+        `[model] removeFaces: không có tam giác nào của "${child.name}" khớp UV ${filter.uv.join(", ")}.`,
+      );
       return;
     }
 
@@ -1054,7 +1070,9 @@ function removeFaces(root: Object3D, filters: ModelFaceFilter[]) {
     compacted.setIndex(keptIndex);
     child.geometry = compacted;
     source.dispose();
-    console.info(`[model] removeFaces: bỏ ${removed} tam giác của "${child.name}".`);
+    console.info(
+      `[model] removeFaces: bỏ ${removed} tam giác của "${child.name}".`,
+    );
   });
 }
 
@@ -1063,7 +1081,8 @@ function compactAttribute(
   remap: Int32Array,
   count: number,
 ): BufferAttribute {
-  const ArrayType = (attribute.array as Float32Array).constructor as Float32ArrayConstructor;
+  const ArrayType = (attribute.array as Float32Array)
+    .constructor as Float32ArrayConstructor;
   const result = new BufferAttribute(
     new ArrayType(count * attribute.itemSize),
     attribute.itemSize,
@@ -1073,7 +1092,11 @@ function compactAttribute(
     const target = remap[vertex];
     if (target < 0) continue;
     for (let component = 0; component < attribute.itemSize; component += 1) {
-      result.setComponent(target, component, attribute.getComponent(vertex, component));
+      result.setComponent(
+        target,
+        component,
+        attribute.getComponent(vertex, component),
+      );
     }
   }
   return result;

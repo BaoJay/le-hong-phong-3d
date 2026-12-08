@@ -162,6 +162,8 @@ export interface ZoomConfig {
   min: number;
   max: number;
   initial: number;
+  /** Mức zoom camera bay tới khi click vào một khu. */
+  focus: number;
   /** GLB hiện dần, khối LOD1 của trường mờ dần trong khoảng zoom này. */
   modelFade: [number, number];
   /** Khối LOD1 xung quanh mờ dần về `ghostOpacity` trong khoảng zoom này. */
