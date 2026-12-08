@@ -73,7 +73,7 @@ interface CreateViewerOptions extends ViewerCallbacks {
   config: ViewerConfig;
 }
 
-// near/far và fog đi theo khoảng cách camera → tâm orbit, vì zoom z20–z23.5
+// near/far và fog đi theo khoảng cách camera → tâm orbit, vì zoom z16.7–z20.2
 // trải 11 lần khoảng cách.
 const CAMERA_NEAR_DIVISOR = 100;
 const CAMERA_FAR_MULTIPLIER = 40;

@@ -66,23 +66,23 @@ export const viewerConfig: ViewerConfig = {
   geo: {
     // Thêm >= 2 điểm (lấy toạ độ model bằng `?calibrate`) để thay cho estimate.
     controlPoints: [],
-    // Ước lượng thô: vị trí trường ±200 m, hướng bắc chưa kiểm chứng, và giả
-    // định file export theo mm trong khi node scale 0.01 coi đó là cm.
+    // Ước lượng thô: vị trí trường ±200 m, hướng bắc chưa kiểm chứng.
+    // initialScale 0.1 đã đưa scene về mét, nên 1 đơn vị = 1 m.
     estimate: {
       lngLat: [106.6825, 10.7612],
-      model: [290, -807],
-      metersPerUnit: 0.1,
+      model: [29, -80.7],
+      metersPerUnit: 1,
       rotationDeg: 0,
     },
   },
   zoom: {
     tileSize: 512,
-    min: 20,
-    max: 23.5,
-    initial: 22,
-    focus: 23, // Mức zoom khi click vào một khu
-    modelFade: [20.5, 21.5], // Mức zoom để model dần mờ đi khi ra xa
-    contextGhost: [20.5, 21.5],
+    min: 16.7,
+    max: 20.2,
+    initial: 18.7,
+    focus: 19.7, // Mức zoom khi click vào một khu
+    modelFade: [17.2, 18.2], // Mức zoom để model dần mờ đi khi ra xa
+    contextGhost: [17.2, 18.2],
     ghostOpacity: 0.3,
     maxPanMeters: 1200,
   },

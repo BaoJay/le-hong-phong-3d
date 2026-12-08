@@ -30,9 +30,8 @@ Các mốc nằm trong `zoom` của [viewer-config.ts](../src/config/viewer-conf
 File SketchUp không bật Geo-location, nên vị trí, hướng bắc và tỉ lệ của model
 đang là **ước lượng** (`geo.estimate` trong config):
 
-- `metersPerUnit: 0.1` giả định file export theo mm trong khi node scale 0.01
-  coi đó là cm. Với giả định này mái ngói cao ~5–12 m, cây ~19 m và khuôn viên
-  ~190 × 250 m; vẫn phải kiểm chứng lại.
+- `metersPerUnit: 1`: model xuất theo decimet, `initialScale: 0.1` đã đưa scene
+  về mét. Vẫn nên kiểm chứng lại bằng điểm khống chế.
 - Toạ độ trường lệch có thể tới ±200 m, hướng bắc chưa kiểm chứng.
 
 Cách hiệu chỉnh bằng điểm khống chế (giống QGIS Georeferencer):
@@ -57,8 +56,9 @@ Sau khi hiệu chỉnh xong:
 
 - Cập nhật `center` trong `data/context/context.json` bằng toạ độ tâm trường
   vừa có, rồi chạy lại hai script ở bước 2.
-- Chỉnh `zoom.initial` nếu khung nhìn mở đầu đổi quá nhiều. Giá trị 18 hiện tại
-  khớp với khung nhìn cũ khi `metersPerUnit = 0.1`.
+- Chỉnh `zoom.initial` nếu khung nhìn mở đầu đổi quá nhiều. Scene đã ở đơn vị mét
+  (`initialScale: 0.1`) nên `metersPerUnit` ≈ 1; đổi tỉ lệ ×k thì dời mọi mức
+  zoom đi log₂(k).
 - Kiểm tra nhãn `CAMPUS_LABEL` trong `src/data/buildings.ts` vẫn nằm giữa khuôn viên.
 
 ## 2. Tải dữ liệu nền (chạy ở máy có mạng)
