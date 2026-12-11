@@ -65,7 +65,24 @@ export const viewerConfig: ViewerConfig = {
   },
   geo: {
     // Thêm >= 2 điểm (lấy toạ độ model bằng `?calibrate`) để thay cho estimate.
-    controlPoints: [],
+    controlPoints: [
+      {
+        model: [41.15, -30.52],
+        lngLat: [106.68169067130356, 10.763862303042945],
+      },
+      {
+        model: [40.94, -104.76],
+        lngLat: [106.68105531873984, 10.763614606148563],
+      },
+      {
+        model: [-44.01, -191.09],
+        lngLat: [106.68057488971715, 10.762632190418541],
+      },
+      {
+        model: [110.76, -5.42],
+        lngLat: [106.68165993546063, 10.764544339172621],
+      },
+    ],
     // Ước lượng thô: vị trí trường ±200 m, hướng bắc chưa kiểm chứng.
     // initialScale 0.1 đã đưa scene về mét, nên 1 đơn vị = 1 m.
     estimate: {
