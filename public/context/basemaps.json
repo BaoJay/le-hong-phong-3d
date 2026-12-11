@@ -19,10 +19,10 @@
       "year": 1942,
       "image": "basemap-1942.webp",
       "bounds": [
-        106.6733515,
-        10.7522132,
-        106.6916442,
-        10.7701842
+        106.6735727,
+        10.7521487,
+        106.6918654,
+        10.7701196
       ],
       "attribution": "maparchive.vn · Allmaps"
     },
@@ -53,17 +53,31 @@
       "attribution": "maparchive.vn · Allmaps"
     },
     {
-      "id": "now",
-      "label": "Bản đồ hiện tại",
+      "id": "osm",
+      "label": "Bản đồ hiện tại (OSM)",
       "year": 2026,
-      "image": "basemap-now.webp",
+      "image": "basemap-osm.webp",
       "bounds": [
         106.6733515,
         10.7522132,
         106.6916442,
         10.7701842
       ],
-      "attribution": "© OpenStreetMap contributors"
+      "attribution": "© OpenStreetMap contributors",
+      "hidden": true
+    },
+    {
+      "id": "now",
+      "label": "Ảnh vệ tinh hiện tại",
+      "year": 2026,
+      "image": "basemap-now.webp",
+      "bounds": [
+        106.6759425,
+        10.7583794,
+        106.6869181,
+        10.7691619
+      ],
+      "attribution": "Esri, Maxar, Earthstar Geographics"
     }
   ]
 }

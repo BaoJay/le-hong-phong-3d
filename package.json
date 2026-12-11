@@ -12,6 +12,7 @@
     "postinstall": "npm run sync:draco && npm run generate:placeholder-model",
     "protect:model": "node scripts/protect-model.mjs",
     "fetch:basemaps": "node scripts/fetch-basemaps.mjs",
+    "fit:basemap": "node scripts/fit-basemap.mjs",
     "fetch:buildings": "node scripts/fetch-osm-buildings.mjs"
   },
   "engines": {

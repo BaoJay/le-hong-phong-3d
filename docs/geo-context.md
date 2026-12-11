@@ -64,7 +64,7 @@ Sau khi hiệu chỉnh xong:
 ## 2. Tải dữ liệu nền (chạy ở máy có mạng)
 
 ```bash
-npm run fetch:basemaps                 # 5 basemap trong data/context/context.json
+npm run fetch:basemaps                 # mọi basemap trong data/context/context.json
 npm run fetch:basemaps -- --only now   # chỉ bản đồ hiện tại
 npm run fetch:buildings                # building OSM bán kính 500 m
 ```
@@ -74,12 +74,23 @@ npm run fetch:buildings                # building OSM bán kính 500 m
   `public/context/basemaps.json` (bounds WGS84 tính lại theo mép pixel). Thứ
   tự 4 bản đồ lịch sử được gán theo danh sách 1923 → 1942 → 1959 → 1968; nếu
   sai tấm nào thì sửa `id/label/year` trong `context.json`.
-- Bản đồ hiện tại lấy từ CARTO Positron (dữ liệu OSM). Script chỉ tải một lần
-  khoảng 64 tile; attribution hiện ở góc phải dưới màn hình.
+- Mỗi basemap có thể tự đặt `center` [lon, lat], `radiusMeters`
+  và `circle: true` (cắt tròn nội tiếp, góc ngoài trong suốt).
+  `hidden: true` ẩn basemap khỏi timeline, chỉ xem được qua `?basemap=<id>`.
+- Bản đồ hiện tại (`now`) là ảnh vệ tinh Esri World Imagery z19 (~0,29 m/px),
+  cắt tròn bán kính 600 m quanh giữa sân khu A. Bản OSM cũ giữ ở id `osm`
+  (ẩn). Attribution hiện ở góc phải dưới màn hình.
 - `fetch:buildings` gọi Overpass, ước chiều cao (`height` → `building:levels`
   × 3,2 m → để trống) và đánh dấu `is_school` cho khối nằm trong polygon
   `amenity=school` có tên chứa `schoolName`.
 - Xem thử basemap khác: `?basemap=1923`, `?basemap=1968`…
+- Khớp bản đồ cũ với model (dịch + co giãn, không xoay): mở
+  `?calibrate&basemap=1942`, bấm `M` ẩn model, click một điểm cố định trên
+  bản đồ (góc nhà gốc, tường rào), bấm `M` hiện model, click đúng điểm đó trên
+  GLB. Lặp 3–4 cặp trải rộng quanh trường, rồi chạy lệnh panel in ra:
+  `npm run fit:basemap -- 1942 '[...]'`. Script ghi bounds mới và cộng dồn
+  `fit` vào `context.json` (fetch lại vẫn giữ). Đo lại trên bản đã chỉnh để
+  tinh chỉnh tiếp.
 
 Thiếu file nào thì viewer bỏ qua lớp đó và vẫn chạy như cũ.
 

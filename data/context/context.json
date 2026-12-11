@@ -1,5 +1,8 @@
 {
-  "center": [106.6825, 10.7612],
+  "center": [
+    106.6825,
+    10.7612
+  ],
   "basemapRadiusMeters": 1000,
   "blocksRadiusMeters": 500,
   "schoolName": "Lê Hồng Phong",
@@ -18,7 +21,17 @@
       "year": 1942,
       "url": "https://allmaps.xyz/{z}/{x}/{y}.png?url=https%3A%2F%2Fmaparchive.vn%2Fapi%2Fmaps%2F6989a04e-0f51-439e-9390-a6678aff374c%2Fannotation",
       "zoom": 18,
-      "attribution": "maparchive.vn · Allmaps"
+      "attribution": "maparchive.vn · Allmaps",
+      "fit": {
+        "lon": [
+          1,
+          0.00022117500000717882
+        ],
+        "lat": [
+          1,
+          -0.00006454999999938593
+        ]
+      }
     },
     {
       "id": "1959",
@@ -37,12 +50,27 @@
       "attribution": "maparchive.vn · Allmaps"
     },
     {
-      "id": "now",
-      "label": "Bản đồ hiện tại",
+      "id": "osm",
+      "label": "Bản đồ hiện tại (OSM)",
       "year": 2026,
       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
       "zoom": 18,
-      "attribution": "© OpenStreetMap contributors"
+      "attribution": "© OpenStreetMap contributors",
+      "hidden": true
+    },
+    {
+      "id": "now",
+      "label": "Ảnh vệ tinh hiện tại",
+      "year": 2026,
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      "zoom": 19,
+      "center": [
+        106.68143060880347,
+        10.76377026231562
+      ],
+      "radiusMeters": 600,
+      "attribution": "Esri, Maxar, Earthstar Geographics",
+      "circle": true
     }
   ]
 }

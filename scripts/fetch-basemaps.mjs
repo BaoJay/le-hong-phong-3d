@@ -41,15 +41,19 @@ const xToLon = (x) => (x / EARTH_RADIUS) * (180 / Math.PI);
 const yToLat = (y) => (2 * Math.atan(Math.exp(y / EARTH_RADIUS)) - Math.PI / 2) * (180 / Math.PI);
 
 // Mét Web Mercator lớn hơn mét mặt đất 1/cos(lat) lần (~1,8% ở Sài Gòn).
-const mercatorRadius = radius / Math.cos((centerLat * Math.PI) / 180);
-const cx = lonToX(centerLon);
-const cy = latToY(centerLat);
-const bbox = {
-  minX: cx - mercatorRadius,
-  maxX: cx + mercatorRadius,
-  minY: cy - mercatorRadius,
-  maxY: cy + mercatorRadius,
-};
+// Mỗi basemap có thể tự đặt `center` [lon, lat] và `radiusMeters` riêng.
+function bboxFor(source) {
+  const [lon, lat] = source.center ?? [centerLon, centerLat];
+  const mercatorRadius = (source.radiusMeters ?? radius) / Math.cos((lat * Math.PI) / 180);
+  const cx = lonToX(lon);
+  const cy = latToY(lat);
+  return {
+    minX: cx - mercatorRadius,
+    maxX: cx + mercatorRadius,
+    minY: cy - mercatorRadius,
+    maxY: cy + mercatorRadius,
+  };
+}
 
 await mkdir(outDir, { recursive: true });
 const manifest = await readManifest();
@@ -68,6 +72,7 @@ await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`Đã ghi ${manifestPath}`);
 
 async function exportBasemap(source) {
+  const bbox = bboxFor(source);
   const zoom = source.zoom;
   const tilePx = source.tileSize ?? 256;
   const span = (2 * HALF_WORLD) / 2 ** zoom;
@@ -129,16 +134,31 @@ async function exportBasemap(source) {
     .then((mosaic) =>
       sharp(mosaic)
         .extract({ left, top, width: right - left, height: bottom - top })
+        .toBuffer(),
+    )
+    .then((cropped) => {
+      const width = right - left;
+      const height = bottom - top;
+      // `circle`: cắt tròn nội tiếp, góc ngoài trong suốt (nén nhẹ hơn nhiều).
+      const mask = Buffer.from(
+        `<svg width="${width}" height="${height}"><ellipse cx="${width / 2}" cy="${height / 2}" rx="${width / 2}" ry="${height / 2}"/></svg>`,
+      );
+      return (source.circle ? sharp(cropped).composite([{ input: mask, blend: "dest-in" }]) : sharp(cropped))
         .webp({ quality: 85, alphaQuality: 90 })
-        .toFile(resolve(outDir, image)),
-    );
+        .toFile(resolve(outDir, image));
+    });
 
+  // `fit` do `npm run fit:basemap` ghi: chỉnh lon/lat = a·giá trị + b cho khớp model.
+  const fit = source.fit ?? { lon: [1, 0], lat: [1, 0] };
   const bounds = [
     xToLon(originX + left / pixelsPerMeter),
     yToLat(originY - bottom / pixelsPerMeter),
     xToLon(originX + right / pixelsPerMeter),
     yToLat(originY - top / pixelsPerMeter),
-  ].map((value) => Number(value.toFixed(7)));
+  ].map((value, i) => {
+    const [a, b] = fit[i % 2 ? "lat" : "lon"];
+    return Number((a * value + b).toFixed(7));
+  });
 
   console.log(`[${source.id}] ${right - left}×${bottom - top}px → ${image}`);
   return {
@@ -148,6 +168,7 @@ async function exportBasemap(source) {
     image,
     bounds,
     attribution: source.attribution,
+    ...(source.hidden ? { hidden: true } : {}),
   };
 }
 

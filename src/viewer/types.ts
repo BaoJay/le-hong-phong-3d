@@ -20,6 +20,10 @@ export interface ViewerApi {
   getZoom(): number;
   setBasemap(id: string): Promise<BasemapInfo | null>;
   modelToLngLat(point: [number, number, number]): [number, number];
+  /** Ẩn GLB; khi ẩn, click trả về điểm trên mặt basemap (dùng cho ?calibrate). */
+  setModelHidden(hidden: boolean): void;
+  /** true: nhìn thẳng từ trên xuống (2D), khoá góc nghiêng. false: trở lại 3D. */
+  setTopView(enabled: boolean): void;
   setLabels(defs: { el: HTMLElement; pos: [number, number, number] }[]): void;
   showDebugGuides(points: [number, number, number][]): void;
   focusOnPoint(center: [number, number, number], panelWidthFraction?: number, zoomMax?: boolean): void;
@@ -192,6 +196,8 @@ export interface BasemapInfo {
   /** [west, south, east, north] WGS84. */
   bounds: [number, number, number, number];
   attribution: string;
+  /** Không hiện trên timeline, chỉ xem được qua `?basemap=<id>`. */
+  hidden?: boolean;
 }
 
 export interface ViewerConfig {

@@ -21,6 +21,7 @@ import {
   Object3D,
   PCFSoftShadowMap,
   PerspectiveCamera,
+  Plane,
   PlaneGeometry,
   Raycaster,
   Scene,
@@ -120,6 +121,8 @@ interface StaticMeshBucket {
   sourceMeshes: Mesh[];
 }
 
+const MAX_POLAR_ANGLE = Math.PI / 2.04;
+
 export function createViewer({
   mount,
   canvas,
@@ -163,7 +166,7 @@ export function createViewer({
   controls.dampingFactor = config.controls.dampingFactor;
   controls.autoRotate = config.controls.autoRotate;
   controls.autoRotateSpeed = config.controls.autoRotateSpeed;
-  controls.maxPolarAngle = Math.PI / 2.04;
+  controls.maxPolarAngle = MAX_POLAR_ANGLE;
   controls.minDistance = 2;
   controls.maxDistance = 400;
   controls.target.set(0, 0, 0);
@@ -353,6 +356,26 @@ export function createViewer({
     };
   }
 
+  // 2D: bay lên nhìn thẳng xuống rồi khoá góc nghiêng. 3D: mở khoá, trả về góc nghiêng ban đầu.
+  function setTopView(enabled: boolean) {
+    const target = controls.target.clone();
+    const distance = camera.position.distanceTo(target);
+    if (!enabled) controls.maxPolarAngle = MAX_POLAR_ANGLE;
+    const dir = enabled || !initialViewState
+      ? new Vector3(0, 1, 0)
+      : initialViewState.position.clone().sub(initialViewState.target).normalize();
+    setAutoRotate(false);
+    camAnim = {
+      startPos: camera.position.clone(),
+      endPos: target.clone().addScaledVector(dir, distance),
+      startTarget: target.clone(),
+      endTarget: target,
+      progress: 0,
+      // Khoá sau khi bay xong; khoá trước thì controls.update() giật thẳng lên.
+      onComplete: enabled ? () => { controls.maxPolarAngle = 0; } : undefined,
+    };
+  }
+
   function focusOnPoint(
     centerArr: [number, number, number],
     panelWidthFraction = 0,
@@ -389,6 +412,9 @@ export function createViewer({
 
   // ── Raycasting / click detection ─────────────────────────────────────────
   const raycaster = new Raycaster();
+  // Mặt phẳng basemap trong không gian model (context layer giữ y = groundY).
+  const basemapPlane = new Plane(new Vector3(0, 1, 0), -config.context.groundY);
+  let modelHidden = false;
   const ndcPointer = new Vector2();
   let pointerDownX = 0;
   let pointerDownY = 0;
@@ -409,7 +435,11 @@ export function createViewer({
 
     if (isWalkMode()) return;
     raycaster.setFromCamera(ndcPointer, camera);
-    if (modelRoot) {
+    if (modelRoot && modelHidden) {
+      // Chỉ dùng cho ?calibrate: model ẩn thì click thẳng xuống mặt basemap.
+      const point = raycaster.ray.intersectPlane(basemapPlane, new Vector3());
+      if (point) onObjectClick([point.x, point.y, point.z]);
+    } else if (modelRoot) {
       // Khi GLB còn ẩn/mờ (zoom thấp), click vào trường thì bay về góc nhìn
       // chi tiết. Raycaster không xét `visible`, nên GLB ẩn vẫn bắt được.
       const showingDetail = modelFade >= 0.999;
@@ -603,7 +633,7 @@ export function createViewer({
     if (!modelRoot || Math.abs(fade - modelFade) < 1e-3) return;
     modelFade = fade;
 
-    const visible = fade > 0.001;
+    const visible = fade > 0.001 && !modelHidden;
     if (modelRoot.visible !== visible) {
       modelRoot.visible = visible;
       requestShadowMapUpdate();
@@ -969,6 +999,11 @@ export function createViewer({
       return contextLayer.setBasemap(id);
     },
     modelToLngLat: ([x, , z]) => geo.modelToLngLat(x, z),
+    setTopView,
+    setModelHidden(hidden: boolean) {
+      modelHidden = hidden;
+      if (modelRoot) modelRoot.visible = !hidden && modelFade > 0.001;
+    },
     setLabels,
     showDebugGuides,
     focusOnPoint,

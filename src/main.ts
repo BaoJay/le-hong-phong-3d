@@ -60,6 +60,7 @@ const zoomInBtn       = document.getElementById("zoom-in-btn");
 const zoomOutBtn      = document.getElementById("zoom-out-btn");
 const toggleRotateBtn = document.getElementById("toggle-rotate-btn");
 const perspectiveBtn  = document.getElementById("perspective-btn");
+const view2dBtn       = document.getElementById("view-2d-btn");
 const zoomLevelOutput = document.getElementById("zoom-level");
 const mapAttribution  = document.getElementById("map-attribution");
 const mapTimeline     = requireElement("map-timeline");
@@ -217,6 +218,8 @@ const viewer = createViewer({
   },
 
   onBasemapChange(basemap) {
+    if (basemap?.id !== activeBasemapId) fitPairs.length = 0;
+    activeBasemapId = basemap?.id ?? null;
     for (const btn of mapTimeline.children) {
       btn.setAttribute("aria-pressed", String(btn.getAttribute("data-id") === basemap?.id));
     }
@@ -246,6 +249,14 @@ toggleRotateBtn?.addEventListener("click", () =>
 perspectiveBtn?.addEventListener("click", () => {
   if (panel.isOpen) panel.close();
   viewer.resetViewAnimated();
+});
+
+view2dBtn?.addEventListener("click", () => {
+  const topView = view2dBtn.getAttribute("aria-pressed") !== "true";
+  viewer.setTopView(topView);
+  view2dBtn.setAttribute("aria-pressed", String(topView));
+  view2dBtn.setAttribute("aria-label", topView ? "Trở lại góc nhìn 3D" : "Nhìn 2D từ trên xuống");
+  view2dBtn.textContent = topView ? "3D" : "2D";
 });
 
 // Any click anywhere enters explorer mode on the first interaction.
@@ -362,10 +373,32 @@ if (DEBUG) {
 }
 
 // ── Geo calibration ───────────────────────────────────────────────────────────
+// Phím M ẩn/hiện model. Model hiện: click lấy toạ độ thật trên GLB. Model ẩn:
+// click lấy toạ độ điểm đó trên basemap. Một điểm basemap + một điểm GLB = một
+// cặp cho `npm run fit:basemap`.
 let calibrationPanel: HTMLElement | null = null;
+let activeBasemapId: string | null = null;
+let modelHidden = false;
+let pendingMapPoint: string | null = null;
+const fitPairs: string[] = [];
+
+if (calibrateMode) {
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "m" && e.key !== "M") return;
+    modelHidden = !modelHidden;
+    viewer.setModelHidden(modelHidden);
+  });
+}
 
 function showCalibrationPoint(point: [number, number, number]) {
   const [lon, lat] = viewer.modelToLngLat(point);
+  const lngLat = `[${lon.toFixed(7)},${lat.toFixed(7)}]`;
+  if (modelHidden) {
+    pendingMapPoint = lngLat;
+  } else if (pendingMapPoint) {
+    fitPairs.push(`[${pendingMapPoint},${lngLat}]`);
+    pendingMapPoint = null;
+  }
   const entry = `{ model: [${point[0].toFixed(2)}, ${point[2].toFixed(2)}], lngLat: [LON, LAT] },`;
   console.info(`[calibrate] ${entry}  // ước lượng hiện tại: ${lat.toFixed(6)}, ${lon.toFixed(6)}`);
 
@@ -374,9 +407,14 @@ function showCalibrationPoint(point: [number, number, number]) {
     calibrationPanel.className = "calibrate-panel";
     document.body.appendChild(calibrationPanel);
   }
-  calibrationPanel.textContent =
-    `Điểm vừa chọn (thay LON, LAT bằng toạ độ thật):\n${entry}\n` +
-    `Ước lượng hiện tại: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+  const fitCommand = fitPairs.length
+    ? `\nnpm run fit:basemap -- ${activeBasemapId} '[${fitPairs.join(",")}]'`
+    : "";
+  calibrationPanel.textContent = modelHidden
+    ? `Điểm trên basemap ${activeBasemapId}: ${lngLat}\nBấm M hiện model, rồi click đúng điểm đó trên GLB.${fitCommand}`
+    : `Điểm vừa chọn (thay LON, LAT bằng toạ độ thật):\n${entry}\n` +
+      `Ước lượng hiện tại: ${lat.toFixed(6)}, ${lon.toFixed(6)}\n` +
+      `Cặp điểm basemap ${activeBasemapId}: ${fitPairs.length} (M: ẩn model để chọn điểm basemap)${fitCommand}`;
 }
 
 // ── Load ──────────────────────────────────────────────────────────────────────
@@ -393,7 +431,7 @@ if (basemapOverride) {
 fetch(viewerConfig.context.basemapManifest)
   .then((res) => (res.ok ? (res.json() as Promise<{ basemaps: BasemapInfo[] }>) : null))
   .then((manifest) => {
-    const basemaps = manifest?.basemaps ?? [];
+    const basemaps = (manifest?.basemaps ?? []).filter((basemap) => !basemap.hidden);
     if (basemaps.length < 2) return;
     for (const basemap of basemaps) {
       const btn = document.createElement("button");
