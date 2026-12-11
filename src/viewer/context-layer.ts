@@ -20,13 +20,14 @@ import {
 import type { Texture } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { GeoTransform } from "./geo";
-import type { BasemapInfo, ContextConfig, ZoomConfig } from "./types";
+import type { BasemapInfo, BasemapTone, ContextConfig, ZoomConfig } from "./types";
 
 const BLOCK_EDGE_THRESHOLD_ANGLE = 30;
 const BLOCK_EDGE_OPACITY = 0.55;
 // Viền mờ dần ở 15% ngoài cùng của basemap thay vì cắt vuông.
 const BASEMAP_EDGE_FADE_START = 0.85;
 const DISABLED_RAYCAST = () => undefined;
+const DEFAULT_TONE: BasemapTone = { saturation: 1, brightness: 1 };
 
 type Position = [number, number];
 type Ring = Position[];
@@ -49,6 +50,7 @@ export interface ContextLayer {
   load(): Promise<void>;
   setZoom(zoom: number): void;
   setBasemap(id: string): Promise<BasemapInfo | null>;
+  setTone(tone: BasemapTone): void;
   /** Các khối LOD1 thuộc trường, để raycast khi GLB đang ẩn. */
   schoolPickables(): Mesh[];
   hasBasemap(): boolean;
@@ -79,6 +81,7 @@ export function createContextLayer(options: {
   let schoolBlocks: BlockLayer | null = null;
   let surroundingBlocks: BlockLayer | null = null;
   let lastZoom = Number.NaN;
+  const saturation = { value: 1 };
 
   async function load() {
     const [basemaps, blocks] = await Promise.all([
@@ -123,6 +126,14 @@ export function createContextLayer(options: {
         polygonOffsetFactor: 1,
         polygonOffsetUnits: 4,
       });
+      // Giảm bão hoà sau khi lấy màu texture; độ sáng thì nhân qua material.color.
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.uSaturation = saturation;
+        shader.fragmentShader = `uniform float uSaturation;\n${shader.fragmentShader}`.replace(
+          "#include <map_fragment>",
+          "#include <map_fragment>\n\tdiffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), diffuseColor.rgb, uSaturation);",
+        );
+      };
       basemapMesh = new Mesh(new PlaneGeometry(1, 1), material);
       basemapMesh.name = "Basemap";
       basemapMesh.rotation.x = -Math.PI / 2;
@@ -135,8 +146,14 @@ export function createContextLayer(options: {
     basemapMesh.material.needsUpdate = true;
     basemapMesh.scale.set(maxE - minE, maxN - minN, 1);
     basemapMesh.position.set((minE + maxE) / 2, groundEnuY, -(minN + maxN) / 2);
+    setTone(config.basemapTones?.[id] ?? DEFAULT_TONE);
     onBasemapChange?.(info);
     return info;
+  }
+
+  function setTone(tone: BasemapTone) {
+    saturation.value = tone.saturation;
+    basemapMesh?.material.color.setScalar(tone.brightness);
   }
 
   function loadTexture(url: string): Promise<Texture> {
@@ -275,6 +292,7 @@ export function createContextLayer(options: {
     load,
     setZoom,
     setBasemap,
+    setTone,
     schoolPickables: () => (schoolBlocks?.mesh.visible ? [schoolBlocks.mesh] : []),
     hasBasemap: () => basemapMesh !== null,
     dispose,

@@ -32,10 +32,10 @@
       "year": 1959,
       "image": "basemap-1959.webp",
       "bounds": [
-        106.6733515,
-        10.7522132,
-        106.6916442,
-        10.7701842
+        106.673259,
+        10.7523089,
+        106.6915517,
+        10.7702799
       ],
       "attribution": "maparchive.vn · Allmaps"
     },
@@ -45,10 +45,10 @@
       "year": 1968,
       "image": "basemap-1968.webp",
       "bounds": [
-        106.6733515,
-        10.7522132,
-        106.6916442,
-        10.7701842
+        106.6732141,
+        10.7521254,
+        106.6915068,
+        10.7700964
       ],
       "attribution": "maparchive.vn · Allmaps"
     },
@@ -63,8 +63,7 @@
         106.6916442,
         10.7701842
       ],
-      "attribution": "© OpenStreetMap contributors",
-      "hidden": true
+      "attribution": "© OpenStreetMap contributors"
     },
     {
       "id": "now",
@@ -77,7 +76,8 @@
         106.6869181,
         10.7691619
       ],
-      "attribution": "Esri, Maxar, Earthstar Geographics"
+      "attribution": "Esri, Maxar, Earthstar Geographics",
+      "hidden": true
     }
   ]
 }

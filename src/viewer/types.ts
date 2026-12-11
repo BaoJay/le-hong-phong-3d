@@ -24,6 +24,8 @@ export interface ViewerApi {
   setModelHidden(hidden: boolean): void;
   /** true: nhìn thẳng từ trên xuống (2D), khoá góc nghiêng. false: trở lại 3D. */
   setTopView(enabled: boolean): void;
+  /** Đổi tông basemap đang hiện (tới khi đổi basemap). */
+  setBasemapTone(tone: BasemapTone): void;
   setLabels(defs: { el: HTMLElement; pos: [number, number, number] }[]): void;
   showDebugGuides(points: [number, number, number][]): void;
   focusOnPoint(center: [number, number, number], panelWidthFraction?: number, zoomMax?: boolean): void;
@@ -186,6 +188,15 @@ export interface ContextConfig {
   blockColor: string;
   blockEdgeColor: string;
   defaultBlockHeight: number;
+  /** Tông màu riêng từng basemap theo id; thiếu thì giữ màu gốc. */
+  basemapTones?: Record<string, BasemapTone>;
+}
+
+export interface BasemapTone {
+  /** 0 = xám, 1 = màu gốc. */
+  saturation: number;
+  /** Nhân độ sáng: 1 = gốc, < 1 tối hơn. */
+  brightness: number;
 }
 
 export interface BasemapInfo {

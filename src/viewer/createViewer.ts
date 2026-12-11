@@ -1000,6 +1000,7 @@ export function createViewer({
     },
     modelToLngLat: ([x, , z]) => geo.modelToLngLat(x, z),
     setTopView,
+    setBasemapTone: (tone) => contextLayer.setTone(tone),
     setModelHidden(hidden: boolean) {
       modelHidden = hidden;
       if (modelRoot) modelRoot.visible = !hidden && modelFade > 0.001;

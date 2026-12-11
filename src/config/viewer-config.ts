@@ -105,12 +105,21 @@ export const viewerConfig: ViewerConfig = {
   },
   context: {
     basemapManifest: `${baseUrl}context/basemaps.json`,
-    defaultBasemap: "now",
+    defaultBasemap: "osm",
     blocks: `${baseUrl}context/blocks.geojson`,
     groundY: 0,
     blockColor: "#f4f2ed",
     blockEdgeColor: "#8c8c8c",
     defaultBlockHeight: 9,
+    // Chỉnh bằng thanh kéo ở `?calibrate`, rồi dán dòng panel in ra vào đây.
+    basemapTones: {
+      "1923": { saturation: 0.6, brightness: 0.8 },
+      "1942": { saturation: 0.55, brightness: 0.55 },
+      "1959": { saturation: 0.5, brightness: 0.55 },
+      "1968": { saturation: 0.55, brightness: 0.6 },
+      now: { saturation: 0.6, brightness: 0.6 },
+      osm: { saturation: 0.3, brightness: 1 },
+    },
   },
   walk: {
     // Điểm xuất phát: tim sân trường khu A, nhìn về dãy nhà A.

@@ -119,13 +119,20 @@
           ></nav>
         </div>
 
-        <!-- Timeline bản đồ — nút sinh trong main.ts từ public/context/basemaps.json -->
-        <nav
-          class="zone-bar__menu map-timeline"
-          id="map-timeline"
-          aria-label="Bản đồ qua các thời kỳ"
-          hidden
-        ></nav>
+        <!-- Timeline bản đồ: trục dọc đúng tỉ lệ năm; mốc sinh trong main.ts từ public/context/basemaps.json -->
+        <nav class="map-timeline" id="map-timeline" aria-label="Bản đồ qua các thời kỳ" hidden>
+          <button class="zoom-btn zoom-btn--icon" id="timeline-prev" type="button" aria-label="Bản đồ năm trước">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M5 12.5 10 7.5l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="map-timeline__track" id="map-timeline-track"></div>
+          <button class="zoom-btn zoom-btn--icon" id="timeline-next" type="button" aria-label="Bản đồ năm sau">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M5 7.5 10 12.5l5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </nav>
 
         <!-- Right-side zoom + tool controls -->
         <div class="zoom-controls">
@@ -237,6 +244,7 @@
             class="zoom-btn zoom-btn--text"
             id="view-2d-btn"
             type="button"
+            hidden
             aria-pressed="false"
             aria-label="Nhìn 2D từ trên xuống"
           >

@@ -39,7 +39,17 @@
       "year": 1959,
       "url": "https://allmaps.xyz/{z}/{x}/{y}.png?url=https%3A%2F%2Fmaparchive.vn%2Fapi%2Fmaps%2F34d4edb2-f7df-4c47-a65a-f6b471400396%2Fannotation",
       "zoom": 18,
-      "attribution": "maparchive.vn · Allmaps"
+      "attribution": "maparchive.vn · Allmaps",
+      "fit": {
+        "lon": [
+          1,
+          -0.00009250000000804448
+        ],
+        "lat": [
+          1,
+          0.00009574999999983902
+        ]
+      }
     },
     {
       "id": "1968",
@@ -47,7 +57,17 @@
       "year": 1968,
       "url": "https://allmaps.xyz/{z}/{x}/{y}.png?url=https%3A%2F%2Fmaparchive.vn%2Fapi%2Fmaps%2F3a446d85-25a8-4e81-9cfc-8de357c3a5df%2Fannotation",
       "zoom": 18,
-      "attribution": "maparchive.vn · Allmaps"
+      "attribution": "maparchive.vn · Allmaps",
+      "fit": {
+        "lon": [
+          1,
+          -0.0001373500000028116
+        ],
+        "lat": [
+          1,
+          -0.0000877999999993051
+        ]
+      }
     },
     {
       "id": "osm",
@@ -55,8 +75,7 @@
       "year": 2026,
       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
       "zoom": 18,
-      "attribution": "© OpenStreetMap contributors",
-      "hidden": true
+      "attribution": "© OpenStreetMap contributors"
     },
     {
       "id": "now",
@@ -70,7 +89,8 @@
       ],
       "radiusMeters": 600,
       "attribution": "Esri, Maxar, Earthstar Geographics",
-      "circle": true
+      "circle": true,
+      "hidden": true
     }
   ]
 }
