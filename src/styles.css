@@ -555,6 +555,103 @@ button:disabled,
   box-shadow: var(--focus-ring);
 }
 
+/* ─── Timeline bản đồ: trục dọc mép trái, kiểu pager trang con-nguoi ───────
+   --at (0–1) do main.ts đặt theo năm, nên khoảng cách các mốc đúng tỉ lệ. */
+.map-timeline {
+  position: absolute;
+  left: clamp(12px, 2.5vw, 40px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  pointer-events: auto;
+}
+.map-timeline[hidden] {
+  display: none;
+}
+.map-timeline__track {
+  --pad: 16px;
+  --axis: 20px;
+  position: relative;
+  width: 84px;
+  height: clamp(200px, 44vh, 400px);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+.map-timeline__track::before {
+  content: "";
+  position: absolute;
+  left: var(--axis);
+  top: var(--pad);
+  bottom: var(--pad);
+  width: 1px;
+  background: var(--rule);
+}
+.map-timeline__tick,
+.map-timeline__stop {
+  position: absolute;
+  left: var(--axis);
+  top: calc(var(--pad) + (100% - 2 * var(--pad)) * var(--at));
+}
+.map-timeline__tick {
+  width: 7px;
+  height: 1px;
+  background: var(--rule);
+  transform: translate(-50%, -50%);
+}
+.map-timeline__stop {
+  transform: translate(-5.5px, -50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 4px 6px 4px 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+.map-timeline__stop::before {
+  content: "";
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted);
+  background: var(--panel);
+  transition: background 200ms ease, border-color 200ms ease;
+}
+.map-timeline__stop:hover,
+.map-timeline__stop[aria-pressed="true"] {
+  color: var(--ink);
+}
+.map-timeline__stop[aria-pressed="true"] {
+  font-size: 13px;
+}
+.map-timeline__stop[aria-pressed="true"]::before {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.map-timeline__stop:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.map-timeline .zoom-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 /* ─── Zoom controls ──────────────────────────────────────────────────────── */
 .zoom-controls {
   position: absolute;
@@ -563,6 +660,7 @@ button:disabled,
   transform: translate(50%, -50%);
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 0.5rem;
   pointer-events: auto;
 }
@@ -591,6 +689,74 @@ button:disabled,
 }
 .zoom-btn--icon {
   font-size: 1rem;
+}
+.zoom-btn[hidden] {
+  display: none;
+}
+.tone-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.7rem;
+}
+.tone-sliders label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.tone-sliders input {
+  width: 96px;
+}
+.zoom-btn--text {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.zoom-level {
+  align-self: center;
+  min-width: 44px;
+  padding: 0.15rem 0.4rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: #555;
+  text-align: center;
+}
+
+.map-attribution {
+  position: fixed;
+  right: 0.75rem;
+  bottom: 0.5rem;
+  z-index: 2;
+  margin: 0;
+  max-width: min(60vw, 520px);
+  font-size: 0.65rem;
+  line-height: 1.3;
+  color: #777;
+  text-align: right;
+  pointer-events: none;
+}
+
+.calibrate-panel {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 40;
+  max-width: min(92vw, 460px);
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  background: rgba(20, 20, 20, 0.85);
+  color: #f2f2f2;
+  font: 0.75rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
 }
 
 /* Walk button appears once the model is on screen. */

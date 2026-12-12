@@ -1,0 +1,83 @@
+{
+  "basemaps": [
+    {
+      "id": "1923",
+      "label": "Saigon – Cholon 1923",
+      "year": 1923,
+      "image": "basemap-1923.webp",
+      "bounds": [
+        106.6733515,
+        10.7522132,
+        106.6916442,
+        10.7701842
+      ],
+      "attribution": "maparchive.vn · Allmaps"
+    },
+    {
+      "id": "1942",
+      "label": "Plan de Saigon 1942",
+      "year": 1942,
+      "image": "basemap-1942.webp",
+      "bounds": [
+        106.6735727,
+        10.7521487,
+        106.6918654,
+        10.7701196
+      ],
+      "attribution": "maparchive.vn · Allmaps"
+    },
+    {
+      "id": "1959",
+      "label": "Đô thành Sài Gòn 1959",
+      "year": 1959,
+      "image": "basemap-1959.webp",
+      "bounds": [
+        106.673259,
+        10.7523089,
+        106.6915517,
+        10.7702799
+      ],
+      "attribution": "maparchive.vn · Allmaps"
+    },
+    {
+      "id": "1968",
+      "label": "Sài Gòn 1968",
+      "year": 1968,
+      "image": "basemap-1968.webp",
+      "bounds": [
+        106.6732141,
+        10.7521254,
+        106.6915068,
+        10.7700964
+      ],
+      "attribution": "maparchive.vn · Allmaps"
+    },
+    {
+      "id": "osm",
+      "label": "Bản đồ hiện tại (OSM)",
+      "year": 2026,
+      "image": "basemap-osm.webp",
+      "bounds": [
+        106.6733515,
+        10.7522132,
+        106.6916442,
+        10.7701842
+      ],
+      "attribution": "© OpenStreetMap contributors"
+    },
+    {
+      "id": "now",
+      "label": "Ảnh vệ tinh hiện tại",
+      "year": 2026,
+      "image": "basemap-now.webp",
+      "bounds": [
+        106.6759425,
+        10.7583794,
+        106.6869181,
+        10.7691619
+      ],
+      "attribution": "Esri, Maxar, Earthstar Geographics",
+      "hidden": true
+    }
+  ]
+}

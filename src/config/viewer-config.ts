@@ -25,6 +25,9 @@ export const viewerConfig: ViewerConfig = {
       opacity: 0.5,
       thresholdAngle: 30,
     },
+    // Mặt phẳng nền tạm trong file SketchUp (màu palette thứ 2 của Mesh80).
+    // Xoá entry này khi export lại model đã bỏ mặt phẳng đó.
+    removeFaces: [{ mesh: "Mesh80", uv: [0.09375, 0.09375] }],
   },
   draco: {
     decoderPath: `${baseUrl}draco/`,
@@ -58,7 +61,65 @@ export const viewerConfig: ViewerConfig = {
     enablePan: true,
     dampingFactor: 0.06,
     stopAutoRotateOnInteract: true,
-    orbitTarget: [50, 0, -80], // Tâm xoay tại tim sân trường khu A
+    orbitTarget: [41, 0, -60], // Tâm xoay tại tim sân trường khu A
+  },
+  geo: {
+    // Thêm >= 2 điểm (lấy toạ độ model bằng `?calibrate`) để thay cho estimate.
+    controlPoints: [
+      {
+        model: [41.15, -30.52],
+        lngLat: [106.68169067130356, 10.763862303042945],
+      },
+      {
+        model: [40.94, -104.76],
+        lngLat: [106.68105531873984, 10.763614606148563],
+      },
+      {
+        model: [-44.01, -191.09],
+        lngLat: [106.68057488971715, 10.762632190418541],
+      },
+      {
+        model: [110.76, -5.42],
+        lngLat: [106.68165993546063, 10.764544339172621],
+      },
+    ],
+    // Ước lượng thô: vị trí trường ±200 m, hướng bắc chưa kiểm chứng.
+    // initialScale 0.1 đã đưa scene về mét, nên 1 đơn vị = 1 m.
+    estimate: {
+      lngLat: [106.6825, 10.7612],
+      model: [29, -80.7],
+      metersPerUnit: 1,
+      rotationDeg: 0,
+    },
+  },
+  zoom: {
+    tileSize: 512,
+    min: 16.7,
+    max: 20.2,
+    initial: 18.7,
+    focus: 19.7, // Mức zoom khi click vào một khu
+    modelFade: [17.2, 18.2], // Mức zoom để model dần mờ đi khi ra xa
+    contextGhost: [17.2, 18.2],
+    ghostOpacity: 0.3,
+    maxPanMeters: 1200,
+  },
+  context: {
+    basemapManifest: `${baseUrl}context/basemaps.json`,
+    defaultBasemap: "osm",
+    blocks: `${baseUrl}context/blocks.geojson`,
+    groundY: 0,
+    blockColor: "#f4f2ed",
+    blockEdgeColor: "#8c8c8c",
+    defaultBlockHeight: 9,
+    // Chỉnh bằng thanh kéo ở `?calibrate`, rồi dán dòng panel in ra vào đây.
+    basemapTones: {
+      "1923": { saturation: 0.6, brightness: 0.8 },
+      "1942": { saturation: 0.55, brightness: 0.55 },
+      "1959": { saturation: 0.5, brightness: 0.55 },
+      "1968": { saturation: 0.55, brightness: 0.6 },
+      now: { saturation: 0.6, brightness: 0.6 },
+      osm: { saturation: 0.3, brightness: 1 },
+    },
   },
   walk: {
     // Điểm xuất phát: tim sân trường khu A, nhìn về dãy nhà A.

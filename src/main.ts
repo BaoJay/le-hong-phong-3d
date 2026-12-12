@@ -7,6 +7,7 @@ import { viewerConfig } from "./config/viewer-config";
 import { createViewer } from "./viewer/createViewer";
 import { createOnboarding } from "./onboarding/createOnboarding";
 import type { WalkHud } from "./walk/walk-hud";
+import type { BasemapInfo, BasemapTone } from "./viewer/types";
 
 inject();
 
@@ -33,8 +34,14 @@ if (!progressTrack) throw new Error("Missing required DOM element: .progress-tra
 
 // ── Initial setup ─────────────────────────────────────────────────────────────
 // Đi từ trang khác qua tab "Kiến Trúc" (/?view=kien-truc): bỏ onboarding, vào thẳng mô hình.
-const skipIntro = new URLSearchParams(location.search).get("view") === "kien-truc";
-if (skipIntro) history.replaceState(null, "", location.pathname + location.hash);
+const startParams = new URLSearchParams(location.search);
+const skipIntro = startParams.get("view") === "kien-truc";
+if (skipIntro) {
+  // Chỉ bỏ `view`, giữ các tham số debug khác (?calibrate, ?basemap…).
+  startParams.delete("view");
+  const query = startParams.toString();
+  history.replaceState(null, "", location.pathname + (query ? `?${query}` : "") + location.hash);
+}
 
 document.title = `${viewerConfig.meta.title} | 3D Viewer`;
 app.classList.add("is-loading");
@@ -59,6 +66,19 @@ const zoomInBtn       = document.getElementById("zoom-in-btn");
 const zoomOutBtn      = document.getElementById("zoom-out-btn");
 const toggleRotateBtn = document.getElementById("toggle-rotate-btn");
 const perspectiveBtn  = document.getElementById("perspective-btn");
+const view2dBtn       = document.getElementById("view-2d-btn");
+const zoomLevelOutput = document.getElementById("zoom-level");
+const mapAttribution  = document.getElementById("map-attribution");
+const mapTimeline     = requireElement("map-timeline");
+const timelineTrack   = requireElement("map-timeline-track");
+const timelinePrev    = requireElement<HTMLButtonElement>("timeline-prev");
+const timelineNext    = requireElement<HTMLButtonElement>("timeline-next");
+
+// `?calibrate`: click lên model để lấy toạ độ cho geo.controlPoints.
+// `?basemap=<id>`: xem thử một basemap khác trong public/context/basemaps.json.
+const searchParams = new URLSearchParams(window.location.search);
+const calibrateMode = searchParams.has("calibrate");
+const basemapOverride = searchParams.get("basemap");
 
 function enterExplorerView() {
   if (app.classList.contains("view-explorer")) return;
@@ -113,6 +133,10 @@ const viewer = createViewer({
   config: viewerConfig,
 
   onObjectClick(point) {
+    if (calibrateMode) {
+      showCalibrationPoint(point);
+      return;
+    }
     if (DEBUG) console.info("[debug] click:", `[${point.map((n) => Math.round(n)).join(", ")}]`);
     enterExplorerView();
     // TẠM TẮT: click model → chọn khu gần nhất + mở info panel. Bật lại: đổi thành true.
@@ -198,6 +222,22 @@ const viewer = createViewer({
     }
   },
 
+  onZoomChange(zoom) {
+    if (zoomLevelOutput) zoomLevelOutput.textContent = `z${zoom.toFixed(1)}`;
+  },
+
+  onBasemapChange(basemap) {
+    if (basemap?.id !== activeBasemapId) fitPairs.length = 0;
+    activeBasemapId = basemap?.id ?? null;
+    syncToneSliders();
+    syncTimeline();
+    if (!mapAttribution) return;
+    mapAttribution.hidden = !basemap;
+    mapAttribution.textContent = basemap
+      ? `${basemap.label} · ${basemap.attribution}`
+      : "";
+  },
+
   onError(message) {
     onboarding?.setModelError(message);
     errorBanner.hidden = false;
@@ -217,6 +257,16 @@ toggleRotateBtn?.addEventListener("click", () =>
 perspectiveBtn?.addEventListener("click", () => {
   if (panel.isOpen) panel.close();
   viewer.resetViewAnimated();
+});
+
+// Nút 2D chỉ dùng khi calibrate (chọn điểm chính xác hơn khi nhìn thẳng xuống).
+if (view2dBtn) view2dBtn.hidden = !calibrateMode;
+view2dBtn?.addEventListener("click", () => {
+  const topView = view2dBtn.getAttribute("aria-pressed") !== "true";
+  viewer.setTopView(topView);
+  view2dBtn.setAttribute("aria-pressed", String(topView));
+  view2dBtn.setAttribute("aria-label", topView ? "Trở lại góc nhìn 3D" : "Nhìn 2D từ trên xuống");
+  view2dBtn.textContent = topView ? "3D" : "2D";
 });
 
 // Any click anywhere enters explorer mode on the first interaction.
@@ -332,10 +382,164 @@ if (DEBUG) {
   viewer.showDebugGuides(BUILDINGS.map((b) => b.center));
 }
 
+// ── Geo calibration ───────────────────────────────────────────────────────────
+// Phím M ẩn/hiện model. Model hiện: click lấy toạ độ thật trên GLB. Model ẩn:
+// click lấy toạ độ điểm đó trên basemap. Một điểm basemap + một điểm GLB = một
+// cặp cho `npm run fit:basemap`.
+let calibrationPanel: HTMLElement | null = null;
+let activeBasemapId: string | null = null;
+let modelHidden = false;
+let pendingMapPoint: string | null = null;
+const fitPairs: string[] = [];
+
+if (calibrateMode) {
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "m" && e.key !== "M") return;
+    modelHidden = !modelHidden;
+    viewer.setModelHidden(modelHidden);
+  });
+}
+
+// Thanh kéo tông màu basemap, nằm dưới nút 2D. Giá trị chỉnh trong phiên giữ
+// theo từng năm; panel in sẵn dòng `basemapTones` để dán vào viewer-config.ts.
+const sessionTones: Record<string, BasemapTone> = {};
+const toneSliders = calibrateMode ? createToneSliders() : null;
+
+function createToneSliders() {
+  const box = document.createElement("div");
+  box.className = "tone-sliders";
+  const slider = (label: string, max: number) => {
+    const input = document.createElement("input");
+    Object.assign(input, { type: "range", min: "0", max: String(max), step: "0.05" });
+    const row = document.createElement("label");
+    row.append(label, input);
+    box.append(row);
+    input.addEventListener("input", () => {
+      if (!activeBasemapId) return;
+      const tone = { saturation: Number(saturation.value), brightness: Number(brightness.value) };
+      sessionTones[activeBasemapId] = tone;
+      viewer.setBasemapTone(tone);
+      calibrationPanelEl().textContent =
+        `Tông ${activeBasemapId}: bão hoà ${tone.saturation}, sáng ${tone.brightness}\n` +
+        `Dán vào context trong src/config/viewer-config.ts:\n` +
+        `basemapTones: ${JSON.stringify({ ...viewerConfig.context.basemapTones, ...sessionTones })},`;
+    });
+    return input;
+  };
+  const saturation = slider("Bão hoà", 1);
+  const brightness = slider("Độ sáng", 1.5);
+  view2dBtn?.after(box);
+  return { saturation, brightness };
+}
+
+function syncToneSliders() {
+  if (!toneSliders || !activeBasemapId) return;
+  const tone = sessionTones[activeBasemapId] ??
+    viewerConfig.context.basemapTones?.[activeBasemapId] ?? { saturation: 1, brightness: 1 };
+  viewer.setBasemapTone(tone);
+  toneSliders.saturation.value = String(tone.saturation);
+  toneSliders.brightness.value = String(tone.brightness);
+}
+
+function calibrationPanelEl(): HTMLElement {
+  if (!calibrationPanel) {
+    calibrationPanel = document.createElement("div");
+    calibrationPanel.className = "calibrate-panel";
+    document.body.appendChild(calibrationPanel);
+  }
+  return calibrationPanel;
+}
+
+function showCalibrationPoint(point: [number, number, number]) {
+  const [lon, lat] = viewer.modelToLngLat(point);
+  const lngLat = `[${lon.toFixed(7)},${lat.toFixed(7)}]`;
+  if (modelHidden) {
+    pendingMapPoint = lngLat;
+  } else if (pendingMapPoint) {
+    fitPairs.push(`[${pendingMapPoint},${lngLat}]`);
+    pendingMapPoint = null;
+  }
+  const entry = `{ model: [${point[0].toFixed(2)}, ${point[2].toFixed(2)}], lngLat: [LON, LAT] },`;
+  console.info(`[calibrate] ${entry}  // ước lượng hiện tại: ${lat.toFixed(6)}, ${lon.toFixed(6)}`);
+
+  const fitCommand = fitPairs.length
+    ? `\nnpm run fit:basemap -- ${activeBasemapId} '[${fitPairs.join(",")}]'`
+    : "";
+  calibrationPanelEl().textContent = modelHidden
+    ? `Điểm trên basemap ${activeBasemapId}: ${lngLat}\nBấm M hiện model, rồi click đúng điểm đó trên GLB.${fitCommand}`
+    : `Điểm vừa chọn (thay LON, LAT bằng toạ độ thật):\n${entry}\n` +
+      `Ước lượng hiện tại: ${lat.toFixed(6)}, ${lon.toFixed(6)}\n` +
+      `Cặp điểm basemap ${activeBasemapId}: ${fitPairs.length} (M: ẩn model để chọn điểm basemap)${fitCommand}`;
+}
+
 // ── Load ──────────────────────────────────────────────────────────────────────
 void viewer.load().catch(() => {
   // Errors are mapped to the UI layer via onError / onStatusChange.
 });
+
+// Gọi sau load(): setBasemap chờ manifest mà load() bắt đầu tải.
+if (basemapOverride) {
+  void viewer.setBasemap(basemapOverride);
+}
+
+// ── Timeline bản đồ: 1923 → nay, mốc đặt đúng tỉ lệ năm ────────────────────
+let timelineIds: string[] = [];
+
+function syncTimeline() {
+  const index = activeBasemapId ? timelineIds.indexOf(activeBasemapId) : -1;
+  for (const stop of timelineTrack.querySelectorAll<HTMLElement>("[data-id]")) {
+    stop.setAttribute("aria-pressed", String(stop.dataset.id === activeBasemapId));
+  }
+  timelinePrev.disabled = index <= 0;
+  timelineNext.disabled = index === timelineIds.length - 1;
+}
+
+function stepTimeline(step: number) {
+  const index = activeBasemapId ? timelineIds.indexOf(activeBasemapId) : -1;
+  const id = timelineIds[index + step];
+  if (id) void viewer.setBasemap(id);
+}
+
+timelinePrev.addEventListener("click", () => stepTimeline(-1));
+timelineNext.addEventListener("click", () => stepTimeline(1));
+
+fetch(viewerConfig.context.basemapManifest)
+  .then((res) => (res.ok ? (res.json() as Promise<{ basemaps: BasemapInfo[] }>) : null))
+  .then((manifest) => {
+    const basemaps = (manifest?.basemaps ?? [])
+      .filter((basemap) => !basemap.hidden)
+      .sort((a, b) => a.year - b.year);
+    if (basemaps.length < 2) return;
+    const first = basemaps[0].year;
+    const last = basemaps[basemaps.length - 1].year;
+    const at = (el: HTMLElement, year: number) =>
+      el.style.setProperty("--at", String((year - first) / (last - first)));
+
+    for (let decade = Math.ceil(first / 10) * 10; decade < last; decade += 10) {
+      const tick = document.createElement("span");
+      tick.className = "map-timeline__tick";
+      at(tick, decade);
+      timelineTrack.appendChild(tick);
+    }
+    basemaps.forEach((basemap, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "map-timeline__stop";
+      btn.dataset.id = basemap.id;
+      btn.textContent = i === basemaps.length - 1 ? "Nay" : String(basemap.year);
+      btn.title = basemap.label;
+      btn.setAttribute("aria-label", basemap.label);
+      at(btn, basemap.year);
+      btn.addEventListener("click", () => void viewer.setBasemap(basemap.id));
+      timelineTrack.appendChild(btn);
+    });
+    timelineIds = basemaps.map((basemap) => basemap.id);
+    syncTimeline();
+    mapTimeline.hidden = false;
+  })
+  .catch(() => {
+    // Không có manifest thì viewer cũng bỏ qua basemap; ẩn luôn timeline.
+  });
 
 window.addEventListener("beforeunload", () => {
   walkHud?.dispose();

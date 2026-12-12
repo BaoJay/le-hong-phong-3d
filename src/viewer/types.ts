@@ -17,6 +17,15 @@ export interface ViewerApi {
   isAutoRotateEnabled(): boolean;
   zoomIn(): void;
   zoomOut(): void;
+  getZoom(): number;
+  setBasemap(id: string): Promise<BasemapInfo | null>;
+  modelToLngLat(point: [number, number, number]): [number, number];
+  /** Ẩn GLB; khi ẩn, click trả về điểm trên mặt basemap (dùng cho ?calibrate). */
+  setModelHidden(hidden: boolean): void;
+  /** true: nhìn thẳng từ trên xuống (2D), khoá góc nghiêng. false: trở lại 3D. */
+  setTopView(enabled: boolean): void;
+  /** Đổi tông basemap đang hiện (tới khi đổi basemap). */
+  setBasemapTone(tone: BasemapTone): void;
   setLabels(defs: { el: HTMLElement; pos: [number, number, number] }[]): void;
   showDebugGuides(points: [number, number, number][]): void;
   focusOnPoint(center: [number, number, number], panelWidthFraction?: number, zoomMax?: boolean): void;
@@ -49,6 +58,18 @@ export interface ModelConfig {
   enableGround: boolean;
   enableShadows: boolean;
   edges?: ModelEdgesConfig;
+  /**
+   * Xoá các tam giác theo màu palette (UV) của một mesh lúc load. Dùng tạm cho
+   * mặt phẳng nền trong file SketchUp; bỏ entry khi model export lại đã xoá nó,
+   * vì màu palette có thể được gán cho vật thể khác ở lần export sau.
+   */
+  removeFaces?: ModelFaceFilter[];
+}
+
+export interface ModelFaceFilter {
+  mesh: string;
+  uv: [number, number];
+  tolerance?: number;
 }
 
 export interface ModelEdgesConfig {
@@ -122,6 +143,74 @@ export interface UiTextConfig {
   autoRotateOff: string;
 }
 
+export interface GeoControlPoint {
+  /** Toạ độ (x, z) trong không gian model — lấy bằng chế độ `?calibrate`. */
+  model: [number, number];
+  /** [lon, lat] WGS84 của cùng điểm đó (Google Maps, QGIS…). */
+  lngLat: [number, number];
+}
+
+export interface GeoConfig {
+  /** Từ 2 điểm trở lên sẽ giải phép biến đổi đồng dạng và bỏ qua `estimate`. */
+  controlPoints: GeoControlPoint[];
+  estimate: {
+    lngLat: [number, number];
+    model: [number, number];
+    metersPerUnit: number;
+    /** Góc từ bắc thật tới trục -Z của model, theo chiều kim đồng hồ. */
+    rotationDeg: number;
+  };
+}
+
+export interface ZoomConfig {
+  /** 512 theo MapLibre/Mapbox, 256 theo Google/Leaflet. */
+  tileSize: number;
+  min: number;
+  max: number;
+  initial: number;
+  /** Mức zoom camera bay tới khi click vào một khu. */
+  focus: number;
+  /** GLB hiện dần, khối LOD1 của trường mờ dần trong khoảng zoom này. */
+  modelFade: [number, number];
+  /** Khối LOD1 xung quanh mờ dần về `ghostOpacity` trong khoảng zoom này. */
+  contextGhost: [number, number];
+  ghostOpacity: number;
+  /** Giới hạn khoảng dịch tâm orbit tính từ tâm khu vực, theo mét. */
+  maxPanMeters: number;
+}
+
+export interface ContextConfig {
+  basemapManifest: string;
+  defaultBasemap: string;
+  blocks: string;
+  /** Cao độ mặt đất của model, theo đơn vị model. */
+  groundY: number;
+  blockColor: string;
+  blockEdgeColor: string;
+  defaultBlockHeight: number;
+  /** Tông màu riêng từng basemap theo id; thiếu thì giữ màu gốc. */
+  basemapTones?: Record<string, BasemapTone>;
+}
+
+export interface BasemapTone {
+  /** 0 = xám, 1 = màu gốc. */
+  saturation: number;
+  /** Nhân độ sáng: 1 = gốc, < 1 tối hơn. */
+  brightness: number;
+}
+
+export interface BasemapInfo {
+  id: string;
+  label: string;
+  year: number;
+  image: string;
+  /** [west, south, east, north] WGS84. */
+  bounds: [number, number, number, number];
+  attribution: string;
+  /** Không hiện trên timeline, chỉ xem được qua `?basemap=<id>`. */
+  hidden?: boolean;
+}
+
 export interface ViewerConfig {
   meta: ViewerMeta;
   model: ModelConfig;
@@ -129,6 +218,9 @@ export interface ViewerConfig {
   scene: ViewerSceneConfig;
   camera: ViewerCameraConfig;
   controls: ViewerControlsConfig;
+  geo: GeoConfig;
+  zoom: ZoomConfig;
+  context: ContextConfig;
   debug?: ViewerDebugConfig;
   walk: WalkModeConfig;
   ui: UiTextConfig;
