@@ -219,9 +219,7 @@ export function createWalkInput({
     try {
       const result = surface.requestPointerLock() as unknown;
       if (result instanceof Promise) {
-        result.catch(() => {
-          // Bị chặn hoặc gọi quá sớm sau khi vừa nhả khoá: lần sau thử lại.
-        });
+        result.catch(onPointerLockError);
       }
     } catch {
       lockFailed = true;
@@ -235,8 +233,8 @@ export function createWalkInput({
   }
 
   function onPointerLockError() {
+    // Khoá thất bại: giữ chế độ kéo để nhìn, không hiện thẻ tạm dừng.
     lockFailed = true;
-    onPointerLockChange?.(false);
   }
 
   function reset() {

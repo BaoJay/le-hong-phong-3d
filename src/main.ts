@@ -288,6 +288,8 @@ async function getWalkHud(): Promise<WalkHud> {
   if (walkHud) return walkHud;
   const { createWalkHud } = await import("./walk/walk-hud");
   walkHud ??= createWalkHud({
+    setPanorama: viewer.setPanorama,
+    classroomHotspot: viewerConfig.walk.classroomHotspot,
     mount: app,
     onExit: () => void leaveWalkMode(),
     debug: new URLSearchParams(window.location.search).has("walkdebug"),

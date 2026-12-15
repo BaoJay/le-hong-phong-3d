@@ -15,6 +15,7 @@ import type {
 } from "./walk-controller";
 
 export interface WalkModeConfig extends WalkPhysicsSettings {
+  classroomHotspot: { position: [number, number, number]; radius: number };
   /** Điểm xuất phát (world space, m). Chân sẽ được đặt xuống sàn gần nhất bên dưới. */
   spawn: [number, number, number];
   /** Điểm mà người chơi nhìn về lúc xuất phát. */

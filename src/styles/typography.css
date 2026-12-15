@@ -1,0 +1,123 @@
+/* GENERATED from Figma text styles. DO NOT EDIT BY HAND.
+   Use a class below for ALL text. Never set font-size, font-weight,
+   line-height, letter-spacing or text-transform anywhere else. */
+
+/* LHP/Value */
+.t-value {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 28px;
+  letter-spacing: 0em;
+  text-transform: none;
+}
+
+/* LHP/Body/M */
+.t-body-m {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 22px;
+  letter-spacing: 0em;
+  text-transform: none;
+}
+
+/* LHP/Body/S */
+.t-body-s {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0em;
+  text-transform: none;
+}
+
+/* LHP/Body/M Strong */
+.t-body-m-strong {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 22px;
+  letter-spacing: 0em;
+  text-transform: none;
+}
+
+/* LHP/UI/Nav */
+.t-ui-nav {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* LHP/UI/Nav Active */
+.t-ui-nav-active {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* LHP/UI/Button */
+.t-ui-button {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* LHP/UI/Tag */
+.t-ui-tag {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* LHP/Title/L */
+.t-title-l {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 48px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* LHP/Title/M */
+.t-title-m {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* LHP/Credit/Name */
+.t-credit-name {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: 28px;
+  line-height: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* LHP/Credit/Role */
+.t-credit-role {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
