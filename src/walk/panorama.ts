@@ -6,6 +6,8 @@ import type { WebGLRenderer } from "three";
 import classroom4K from "./assets/classroom-4096.webp";
 import classroom8K from "./assets/classroom-8192.webp";
 
+const ZOOM_DEGREES_PER_PIXEL = 0.15;
+
 export interface Panorama {
   render(renderer: WebGLRenderer): void;
   dispose(): void;
@@ -78,7 +80,11 @@ export function createPanorama(dialog: HTMLDialogElement, status: HTMLElement): 
   }, options);
   dialog.addEventListener("wheel", e => {
     e.preventDefault();
-    camera.fov = MathUtils.clamp(camera.fov + e.deltaY * 0.04, 35, 90);
+    // Chuẩn hoá đơn vị scroll và tránh việc scroll bị nhảy.
+    const unit = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 32
+      : e.deltaMode === WheelEvent.DOM_DELTA_PAGE ? dialog.clientHeight : 1;
+    const step = MathUtils.clamp(e.deltaY * unit * ZOOM_DEGREES_PER_PIXEL, -10, 10);
+    camera.fov = MathUtils.clamp(camera.fov + step, 35, 90);
     camera.updateProjectionMatrix();
   }, { ...options, passive: false });
 
