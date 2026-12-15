@@ -1,3 +1,4 @@
+import type { Panorama } from "../walk/panorama";
 import {
   AmbientLight,
   AxesHelper,
@@ -468,6 +469,7 @@ export function createViewer({
 
   // ── Walk mode (first-person) ─────────────────────────────────────────────
   // Module đi bộ (kèm three-mesh-bvh) chỉ được tải khi người dùng bấm vào.
+  let panorama: Panorama | null = null;
   let walkSession: WalkSession | null = null;
   let walkSessionPromise: Promise<WalkSession> | null = null;
 
@@ -663,6 +665,7 @@ export function createViewer({
         : DEFAULT_FRAME_DELTA_SECONDS;
     const deltaTime = Math.min(rawDeltaTime, MAX_FRAME_DELTA_SECONDS);
     lastFrameTime = time;
+    if (panorama) return panorama.render(renderer);
 
     // Walk mode dùng giới hạn rộng hơn để máy yếu (~20fps) không bị đi chậm
     // lại; vật lý tự chia bước con nên vẫn không xuyên tường.
@@ -1010,6 +1013,7 @@ export function createViewer({
     focusOnPoint,
     enterWalkMode,
     exitWalkMode,
+    setPanorama(next) { panorama = next; },
     isWalkMode,
     destroy,
   };

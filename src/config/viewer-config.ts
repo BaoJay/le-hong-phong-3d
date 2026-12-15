@@ -126,6 +126,8 @@ export const viewerConfig: ViewerConfig = {
     // Mở trang với `?walkdebug` rồi nhấn C để chép toạ độ đang đứng.
     spawn: [50, 0, -80],
     spawnLookAt: [47, 1.6, -45],
+    // Phòng Panorama. Hướng nhìn lúc đánh dấu: [10.8, 2.3, -59.19].
+    classroomHotspot: { position: [15.8, 0.7, -59.21], radius: 2 },
     height: 1.75,
     radius: 0.3,
     eyeHeight: 1.62,

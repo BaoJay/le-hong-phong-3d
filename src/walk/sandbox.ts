@@ -3,6 +3,8 @@
  * dựng bằng code với cầu thang, dốc, bậc, tường và hành lang, để chỉnh cảm
  * giác di chuyển mà không cần model thật hay khoá giải mã.
  */
+import "../styles/tokens.css";
+import type { Panorama } from "./panorama";
 import {
   AmbientLight,
   BoxGeometry,
@@ -114,7 +116,11 @@ const spawnFeet = findSpawnPoint(collider, [6, 0, 10]);
 const spawnYaw = yawTowards(spawnFeet, new Vector3(-6, 1.6, -6));
 controller.teleport(spawnFeet, spawnYaw);
 
+let panorama: Panorama | null = null;
 const hud = createWalkHud({
+  setPanorama(next) { panorama = next; },
+  // Sandbox có model riêng, đặt điểm tương tác tại nơi xuất phát.
+  classroomHotspot: { position: spawnFeet.toArray(), radius: config.classroomHotspot.radius },
   mount: document.body,
   onExit: () => {
     hud.input.exitPointerLock();
@@ -174,6 +180,7 @@ let last = 0;
 renderer.setAnimationLoop((time: number) => {
   const dt = last ? Math.min((time - last) / 1000, 0.1) : 1 / 60;
   last = time;
+  if (panorama) return panorama.render(renderer);
   controller.update(dt, useTestInput ? scriptedSource : hud.input);
   const pose = controller.getPose();
   if (pose.feet.y < -20) controller.teleport(spawnFeet, spawnYaw);

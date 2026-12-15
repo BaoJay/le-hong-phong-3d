@@ -6,6 +6,8 @@
    mono chữ hoa = số liệu, nhãn, sans 600 = nút và điều hướng.
    ──────────────────────────────────────────────────────────────────────────── */
 
+@import "./styles/tokens.css";
+
 :root {
   /* Màu lõi */
   --paper: #f6f3e9; /* nền trang, giấy ngà */
@@ -43,7 +45,6 @@
   /* Hình khối */
   --radius-btn: 6px;
   --radius-ctl: 8px;
-  --radius-card: 12px;
 
   /* Bóng 2 lớp pha màu, không dùng đen trong suốt */
   --shadow-sm: 0 3px 0 #7b80661a, 0 3px 10px #4d543614;
