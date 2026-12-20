@@ -88,8 +88,57 @@
   color: var(--color-text-primary);
 }
 
+/* Dùng chung cho panorama của walk mode và của hotspot, nên không scope theo .walk-hud. */
 .room-return {
+  min-height: var(--size-control);
+  padding: 0 var(--space-24);
+  border: 0;
+  border-radius: var(--radius-none);
+  background-color: var(--color-action-primary-bg);
+  color: var(--color-action-primary-fg);
+  cursor: pointer;
   position: absolute;
   top: max(var(--space-16), env(safe-area-inset-top));
   right: max(var(--space-16), env(safe-area-inset-right));
+}
+
+/* Hotspot trên model (trang Kiến Trúc): chấm nằm đúng toạ độ, nhãn treo phía trên. */
+.room-tag.hotspot {
+  position: fixed;
+  bottom: auto;
+  transform: translate(-50%, calc(-100% - var(--space-16)));
+  pointer-events: auto;
+  border: 0;
+  border-radius: var(--radius-none);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* `button { display: block }` ở styles.css đè thuộc tính hidden. */
+.room-tag[hidden] {
+  display: none;
+}
+
+.room-tag.hotspot:focus-visible {
+  outline: var(--stroke-hairline) solid var(--color-border-focus);
+  outline-offset: 0;
+}
+
+#app:has(.room-preview[open]) :is(.page-layout, .explorer-overlay) {
+  visibility: hidden;
+}
+
+.room-return:is(:hover, :active) {
+  color: var(--color-bg-accent);
+}
+
+.room-return:focus-visible {
+  outline: var(--stroke-hairline) solid var(--color-border-focus);
+  outline-offset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .room-return {
+    transition: color 150ms ease-out;
+  }
 }

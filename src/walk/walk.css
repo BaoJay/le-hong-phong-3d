@@ -136,7 +136,6 @@
 }
 
 .walk-card__start,
-.room-return,
 .walk-jump {
   min-height: var(--size-control);
   padding: 0 var(--space-24);
@@ -148,7 +147,7 @@
   width: 100%;
 }
 
-.walk-hud :is(.walk-card__start, .room-return, .walk-jump):is(:hover, :active) {
+.walk-hud :is(.walk-card__start, .walk-jump):is(:hover, :active) {
   color: var(--color-bg-accent);
 }
 

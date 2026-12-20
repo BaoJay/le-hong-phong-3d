@@ -94,10 +94,10 @@ export const viewerConfig: ViewerConfig = {
   },
   zoom: {
     tileSize: 512,
-    min: 16.7,
-    max: 20.2,
-    initial: 18.7,
-    focus: 19.7, // Mức zoom khi click vào một khu
+    min: 17,
+    max: 20.5,
+    initial: 18.5,
+    focus: 20, // Mức zoom khi click vào một khu
     modelFade: [17.2, 18.2], // Mức zoom để model dần mờ đi khi ra xa
     contextGhost: [17.2, 18.2],
     ghostOpacity: 0.3,

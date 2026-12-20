@@ -1,7 +1,7 @@
-import type { Building } from "../data/buildings";
+import type { Hotspot } from "../data/hotspots";
 
 export interface InfoPanelApi {
-  open(building: Building, buildings: readonly Building[]): void;
+  open(hotspot: Hotspot, hotspots: readonly Hotspot[]): void;
   close(): void;
   readonly isOpen: boolean;
 }
@@ -12,7 +12,7 @@ export function createInfoPanel({
 }: {
   // Called after the panel closes — use it for side-effects (camera reset, etc.)
   onClose: () => void;
-  onTabSelect: (building: Building) => void;
+  onTabSelect: (hotspot: Hotspot) => void;
 }): InfoPanelApi {
   const el = document.getElementById("info-panel") as HTMLElement | null;
   const closeBtn = document.getElementById("info-panel-close");
@@ -46,25 +46,25 @@ export function createInfoPanel({
   });
 
   return {
-    open(building, buildings) {
+    open(hotspot, hotspots) {
       if (!el || !tabsNav || !titleEl || !descEl || !metaEl) return;
 
       // Invalidate any pending close callbacks before showing the panel.
       generation++;
 
       tabsNav.innerHTML = "";
-      for (const b of buildings) {
+      for (const b of hotspots) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `panel-tab${b.id === building.id ? " panel-tab--active" : ""}`;
+        btn.className = `panel-tab${b.id === hotspot.id ? " panel-tab--active" : ""}`;
         btn.textContent = b.title;
         btn.addEventListener("click", () => onTabSelect(b));
         tabsNav.appendChild(btn);
       }
 
-      titleEl.textContent = building.title.toUpperCase();
-      descEl.textContent = building.description;
-      metaEl.innerHTML = building.meta
+      titleEl.textContent = hotspot.title.toUpperCase();
+      descEl.textContent = hotspot.description;
+      metaEl.innerHTML = hotspot.meta
         .map((m) => `<div><dt>${m.label}</dt><dd>${m.value}</dd></div>`)
         .join("");
 

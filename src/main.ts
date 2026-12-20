@@ -1,12 +1,16 @@
 import "./styles.css";
+import "./styles/typography.css";
+import "./walk/room.css";
 import { inject } from "@vercel/analytics";
-import { BUILDINGS } from "./data/buildings";
+import { HOTSPOTS } from "./data/hotspots";
+import type { Hotspot } from "./data/hotspots";
 import { createInfoPanel } from "./ui/info-panel";
 import { formatFileSize } from "./utils/format";
 import { viewerConfig } from "./config/viewer-config";
 import { createViewer } from "./viewer/createViewer";
 import { createOnboarding } from "./onboarding/createOnboarding";
 import type { WalkHud } from "./walk/walk-hud";
+import type { Panorama } from "./walk/panorama";
 import type { BasemapInfo, BasemapTone } from "./viewer/types";
 
 inject();
@@ -90,20 +94,64 @@ function enterExplorerView() {
 
 const DEBUG = new URLSearchParams(location.search).has("debug");
 // Info panel (src/ui/info-panel.ts) đang tạm ẩn; code panel giữ nguyên để mở lại sau.
-const ENABLE_BUILDING_CLICK_PANEL = false as boolean;
+const ENABLE_HOTSPOT_CLICK_PANEL = false as boolean;
 
 // ── Info panel ────────────────────────────────────────────────────────────────
 const panel = createInfoPanel({
   // onClose is a notification: the panel has already closed, reset the camera.
   onClose: () => viewer.resetViewAnimated(),
-  onTabSelect: (building) => selectBuilding(building),
+  onTabSelect: (hotspot) => selectHotspot(hotspot),
 });
 
-function selectBuilding(building: (typeof BUILDINGS)[number]) {
+function selectHotspot(hotspot: Hotspot) {
   enterExplorerView();
   const panelW = Math.min(680, window.innerWidth * 0.9);
-  viewer.focusOnPoint(building.center, panelW / window.innerWidth);
-  panel.open(building, BUILDINGS);
+  viewer.focusOnPoint(hotspot.center, panelW / window.innerWidth);
+  panel.open(hotspot, HOTSPOTS);
+}
+
+// ── Hotspot trên model: chấm + nhãn bám theo toạ độ `center` ────────────────
+// Tạo trước createViewer vì onZoomChange có thể gọi ngay trong lúc khởi tạo.
+const explorerOverlay = requireElement("explorer-overlay");
+const hotspotMarkers = HOTSPOTS.map((hotspot) => {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = "room-tag hotspot t-ui-tag";
+  el.textContent = hotspot.label;
+  el.hidden = hotspot.minZoom !== undefined;
+  if (hotspot.panorama) el.setAttribute("aria-haspopup", "dialog");
+  el.addEventListener("click", () => {
+    if (hotspot.panorama) void openPanorama();
+    else viewer.focusOnPoint(hotspot.center, 0, true);
+  });
+  explorerOverlay.appendChild(el);
+  return { el, hotspot };
+});
+
+// Panorama ở chế độ quỹ đạo: dùng lại dialog/kiểu của phòng học trong walk mode.
+let panorama: Panorama | null = null;
+const panoramaDialog = document.createElement("dialog");
+panoramaDialog.className = "room-preview";
+panoramaDialog.setAttribute("aria-label", "Ảnh toàn cảnh 360°");
+panoramaDialog.innerHTML = `
+  <p class="room-status t-body-m" role="status"></p>
+  <button class="room-return t-ui-button" type="button" autofocus>Quay lại</button>
+`;
+app.appendChild(panoramaDialog);
+panoramaDialog.querySelector(".room-return")?.addEventListener("click", () => panoramaDialog.close());
+panoramaDialog.addEventListener("close", () => {
+  viewer.setPanorama(null);
+  panorama?.dispose();
+  panorama = null;
+});
+
+async function openPanorama() {
+  if (panoramaDialog.open) return;
+  panoramaDialog.showModal();
+  const { createPanorama } = await import("./walk/panorama");
+  if (!panoramaDialog.open) return;
+  panorama = createPanorama(panoramaDialog, panoramaDialog.querySelector<HTMLElement>(".room-status")!);
+  viewer.setPanorama(panorama);
 }
 
 // ── Onboarding intro ──────────────────────────────────────────────────────────
@@ -141,17 +189,17 @@ const viewer = createViewer({
     enterExplorerView();
     // TẠM TẮT: click model → chọn khu gần nhất + mở info panel. Bật lại: đổi thành true.
     // Hiện chỉ dùng menu bar phía dưới để bay camera tới từng khu.
-    if (!ENABLE_BUILDING_CLICK_PANEL) return;
-    let nearest = BUILDINGS[0];
+    if (!ENABLE_HOTSPOT_CLICK_PANEL) return;
+    let nearest = HOTSPOTS[0];
     let minDist = Infinity;
-    for (const b of BUILDINGS) {
+    for (const b of HOTSPOTS) {
       const dx = point[0] - b.center[0];
       const dy = point[1] - b.center[1];
       const dz = point[2] - b.center[2];
       const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (dist < minDist) { minDist = dist; nearest = b; }
     }
-    selectBuilding(nearest);
+    selectHotspot(nearest);
   },
 
   onEmptyClick() {
@@ -224,6 +272,7 @@ const viewer = createViewer({
 
   onZoomChange(zoom) {
     if (zoomLevelOutput) zoomLevelOutput.textContent = `z${zoom.toFixed(1)}`;
+    for (const { el, hotspot } of hotspotMarkers) el.hidden = zoom < (hotspot.minZoom ?? -Infinity);
   },
 
   onBasemapChange(basemap) {
@@ -353,35 +402,37 @@ walkBtn?.addEventListener("click", (event) => {
 // ── Bottom zone menu: fly the camera only, no info panel ─────────────────────
 const zoneMenu = requireElement("zone-menu");
 
-for (const building of BUILDINGS) {
+for (const hotspot of HOTSPOTS) {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "zone-bar__item";
-  btn.textContent = building.label;
+  btn.textContent = hotspot.label;
   btn.setAttribute("aria-pressed", "false");
   btn.addEventListener("click", () => {
     if (panel.isOpen) panel.close();
     zoneMenu.querySelector("[aria-pressed='true']")?.setAttribute("aria-pressed", "false");
     btn.setAttribute("aria-pressed", "true");
-    viewer.focusOnPoint(building.center, 0, true);
+    viewer.focusOnPoint(hotspot.center, 0, true);
   });
   zoneMenu.appendChild(btn);
 }
 
-// ── Debug: show each building's center point (open with ?debug) ──────────────
+// ── Gắn hotspot vào model; ?debug thêm toạ độ center của từng hotspot ────────
+const hotspotLabels = hotspotMarkers.map(({ el, hotspot }) => ({ el, pos: hotspot.center }));
+if (!DEBUG) viewer.setLabels(hotspotLabels);
 if (DEBUG) {
-  const overlay = requireElement("explorer-overlay");
-  viewer.setLabels(
-    BUILDINGS.map((b) => {
+  viewer.setLabels([
+    ...hotspotLabels,
+    ...HOTSPOTS.map((b) => {
       const el = document.createElement("div");
       el.style.cssText =
         "position:fixed;transform:translate(-5px,-5px);font:11px monospace;color:#c00;white-space:nowrap;pointer-events:none;z-index:3";
       el.innerHTML = `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#e00;border:2px solid #fff;vertical-align:middle"></span> ${b.label} [${b.center.join(", ")}]`;
-      overlay.appendChild(el);
+      explorerOverlay.appendChild(el);
       return { el, pos: b.center };
     }),
-  );
-  viewer.showDebugGuides(BUILDINGS.map((b) => b.center));
+  ]);
+  viewer.showDebugGuides(HOTSPOTS.map((b) => b.center));
 }
 
 // ── Geo calibration ───────────────────────────────────────────────────────────
