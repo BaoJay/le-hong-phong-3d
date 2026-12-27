@@ -105,7 +105,7 @@ export function createWalkInput({
   function onKeyDown(event: KeyboardEvent) {
     if (!enabled || event.defaultPrevented) return;
     if (event.key === "Escape") {
-      if (!isLocked() && performance.now() - lastUnlockAt > ESC_GRACE_MS) {
+      if (!event.repeat && !isLocked() && performance.now() - lastUnlockAt > ESC_GRACE_MS) {
         onEscape?.();
       }
       return;
@@ -219,9 +219,7 @@ export function createWalkInput({
     try {
       const result = surface.requestPointerLock() as unknown;
       if (result instanceof Promise) {
-        result.catch(() => {
-          // Bị chặn hoặc gọi quá sớm sau khi vừa nhả khoá: lần sau thử lại.
-        });
+        result.catch(onPointerLockError);
       }
     } catch {
       lockFailed = true;
@@ -235,8 +233,10 @@ export function createWalkInput({
   }
 
   function onPointerLockError() {
+    // Bị từ chối chỉ vì thiếu thao tác người dùng (vd. sau Esc): click tiếp theo sẽ khoá lại.
+    if (navigator.userActivation?.isActive === false) return;
+    // Khoá thất bại: giữ chế độ kéo để nhìn, không hiện thẻ tạm dừng.
     lockFailed = true;
-    onPointerLockChange?.(false);
   }
 
   function reset() {

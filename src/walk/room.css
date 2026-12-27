@@ -1,0 +1,158 @@
+/* Chấm nằm đúng toạ độ (left/top do JS đặt), nhãn treo phía trên. */
+.room-tag {
+  position: absolute;
+  min-height: var(--size-icon-md);
+  padding: 0 var(--space-12);
+  transform: translate(-50%, calc(-100% - var(--space-16)));
+  white-space: nowrap;
+  background-color: var(--color-map-tag-bg);
+  color: var(--color-map-tag-fg);
+}
+
+/* Mở rộng vùng chạm mà vẫn giữ chiều cao nhãn theo Figma. */
+.room-tag__label::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--size-control);
+  transform: translateY(-50%);
+}
+
+.room-tag::before,
+.room-tag::after {
+  position: absolute;
+  content: "";
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.room-tag::before {
+  width: var(--stroke-hairline);
+  height: var(--space-16);
+  background-color: var(--color-map-leader);
+}
+
+.room-tag::after {
+  top: calc(100% + var(--space-16));
+  transform: translate(-50%, -50%);
+  width: var(--space-8);
+  height: var(--space-8);
+  clip-path: circle();
+  background-color: var(--color-map-dot);
+}
+
+.room-tag:is(:hover, :active, :focus-visible)::after {
+  background-color: var(--color-map-dot-selected);
+}
+
+.walk-hud:has(.room-preview[open]) > :not(.room-preview),
+#app:has(.room-preview[open]) .map-attribution {
+  visibility: hidden;
+}
+
+.room-preview {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  touch-action: none;
+  cursor: grab;
+  background-color: transparent;
+}
+
+.room-preview:active {
+  cursor: grabbing;
+}
+
+.room-preview::backdrop {
+  background-color: transparent;
+}
+
+.room-status:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+}
+
+.walk-kbd {
+  display: inline-block;
+  min-width: var(--size-icon-lg);
+  padding: var(--space-2) var(--space-4);
+  border: var(--stroke-hairline) solid var(--color-border-default);
+  text-align: center;
+}
+
+/* Dùng chung cho panorama của walk mode và của hotspot, nên không scope theo .walk-hud. */
+.room-return {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--size-control);
+  padding: 0 var(--space-24);
+  border: 0;
+  border-radius: var(--radius-none);
+  background-color: var(--color-action-primary-bg);
+  color: var(--color-action-primary-fg);
+  cursor: pointer;
+  position: absolute;
+  top: max(var(--space-16), env(safe-area-inset-top));
+  right: max(var(--space-16), env(safe-area-inset-right));
+}
+
+/* Hotspot trên model (trang Kiến Trúc). */
+.room-tag.hotspot {
+  position: fixed;
+  pointer-events: auto;
+  border: 0;
+  border-radius: var(--radius-none);
+  cursor: pointer;
+}
+
+/* `button { display: block }` ở styles.css đè thuộc tính hidden. */
+.room-tag[hidden] {
+  display: none;
+}
+
+.room-tag.hotspot:focus-visible {
+  outline: var(--stroke-hairline) solid var(--color-border-focus);
+  outline-offset: 0;
+}
+
+#app:has(.room-preview[open]) :is(.page-layout, .explorer-overlay) {
+  visibility: hidden;
+}
+
+.room-return .walk-kbd {
+  border-color: currentColor;
+}
+
+@media (pointer: coarse) {
+  .room-return .walk-kbd {
+    display: none;
+  }
+}
+
+.room-return:is(:hover, :active) {
+  color: var(--color-bg-accent);
+}
+
+.room-return:focus-visible {
+  outline: var(--stroke-hairline) solid var(--color-border-focus);
+  outline-offset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .room-return {
+    transition: color 150ms ease-out;
+  }
+}

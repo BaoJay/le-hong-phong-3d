@@ -1,0 +1,146 @@
+/* GENERATED from Figma variables (file: Wireframe). DO NOT EDIT BY HAND.
+   To change a value, change it in Figma, then re-export. */
+:root {
+  /* Primitive palette. Never use these directly in components. */
+  --palette-paper-50: #FBF9F4;
+  --palette-paper-100: #F5F3ED;
+  --palette-paper-200: #EBE7DD;
+  --palette-paper-300: #DBD5CA;
+  --palette-taupe-200: #CDC4B6;
+  --palette-taupe-300: #B9AB9C;
+  --palette-taupe-500: #7A6D5E;
+  --palette-taupe-600: #6B5F51;
+  --palette-taupe-700: #4E463D;
+  --palette-brown-700: #5D3F30;
+  --palette-brown-900: #43281A;
+  --palette-gold-300: #E0C58F;
+  --palette-gold-400: #D2B06A;
+  --palette-gold-500: #C9961E;
+  --palette-gold-700: #A0761C;
+  --palette-gold-800: #7C5A12;
+  --palette-navy-700: #3A4B7A;
+  --palette-navy-900: #1C2A4F;
+  --palette-blue-100: #DCE5EE;
+  --palette-blue-200: #A8BCD2;
+  --palette-brick-100: #EFDCD6;
+  --palette-brick-600: #8F3B2A;
+  --palette-white: #FFFDF6;
+  --palette-scrim-brown-60: rgba(67, 40, 26, 0.6);
+  --palette-scrim-paper-88: rgba(245, 243, 237, 0.88);
+
+  /* Semantic colours. The ONLY colours components may use. */
+  --color-bg-canvas: var(--palette-paper-100);
+  --color-bg-surface: var(--palette-white);
+  --color-bg-sunken: var(--palette-paper-200);
+  --color-bg-placeholder: var(--palette-paper-300);
+  --color-bg-accent: var(--palette-gold-300);
+  --color-bg-accent-strong: var(--palette-gold-400);
+  --color-bg-brand: var(--palette-navy-900);
+  --color-bg-inverse: var(--palette-brown-900);
+  --color-bg-info: var(--palette-blue-100);
+  --color-bg-error: var(--palette-brick-100);
+  --color-bg-scrim: var(--palette-scrim-brown-60);
+  --color-bg-overlay: var(--palette-scrim-paper-88);
+  --color-text-primary: var(--palette-brown-900);
+  --color-text-secondary: var(--palette-taupe-700);
+  --color-text-muted: var(--palette-taupe-600);
+  --color-text-inverse: var(--palette-white);
+  --color-text-accent: var(--palette-gold-800);
+  --color-text-brand: var(--palette-navy-900);
+  --color-text-link: var(--palette-navy-700);
+  --color-text-error: var(--palette-brick-600);
+  --color-text-on-accent: var(--palette-brown-900);
+  --color-icon-default: var(--palette-brown-900);
+  --color-icon-muted: var(--palette-taupe-500);
+  --color-icon-inverse: var(--palette-white);
+  --color-icon-accent: var(--palette-gold-800);
+  --color-border-hairline: var(--palette-paper-300);
+  --color-border-default: var(--palette-taupe-300);
+  --color-border-strong: var(--palette-taupe-700);
+  --color-border-accent: var(--palette-gold-700);
+  --color-border-focus: var(--palette-navy-700);
+  --color-border-inverse: var(--palette-white);
+  --color-action-primary-bg: var(--palette-brown-900);
+  --color-action-primary-bg-hover: var(--palette-brown-700);
+  --color-action-primary-fg: var(--palette-white);
+  --color-action-primary-bg-disabled: var(--palette-paper-300);
+  --color-action-primary-fg-disabled: var(--palette-taupe-500);
+  --color-action-secondary-fg: var(--palette-brown-900);
+  --color-action-secondary-border: var(--palette-brown-900);
+  --color-action-secondary-fg-hover: var(--palette-gold-800);
+  --color-action-secondary-border-hover: var(--palette-gold-800);
+  --color-action-secondary-fg-disabled: var(--palette-taupe-500);
+  --color-action-secondary-border-disabled: var(--palette-taupe-300);
+  --color-nav-fg: var(--palette-taupe-700);
+  --color-nav-fg-hover: var(--palette-gold-800);
+  --color-nav-fg-active: var(--palette-brown-900);
+  --color-nav-menu-bg: var(--palette-gold-300);
+  --color-nav-menu-hover: var(--palette-gold-400);
+  --color-nav-menu-divider: var(--palette-gold-700);
+  --color-map-tag-bg: var(--palette-white);
+  --color-map-tag-fg: var(--palette-brown-900);
+  --color-map-dot: var(--palette-white);
+  --color-map-leader: var(--palette-white);
+  --color-map-dot-selected: var(--palette-gold-500);
+  --color-tool-border: var(--palette-taupe-500);
+  --color-tool-border-hover: var(--palette-brown-900);
+  --color-tool-fg: var(--palette-brown-900);
+  --color-tool-bg-active: var(--palette-brown-900);
+  --color-tool-fg-active: var(--palette-white);
+  --color-tool-border-disabled: var(--palette-paper-300);
+  --color-tool-fg-disabled: var(--palette-taupe-300);
+  --color-timeline-line: var(--palette-taupe-300);
+  --color-timeline-label: var(--palette-taupe-600);
+  --color-timeline-label-active: var(--palette-brown-900);
+  --color-timeline-dot: var(--palette-brown-900);
+  --color-status-info-fg: var(--palette-navy-700);
+  --color-status-error-fg: var(--palette-brick-600);
+  --color-status-error-bg: var(--palette-brick-100);
+  --color-decor-line: var(--palette-gold-700);
+  --color-decor-line-soft: var(--palette-gold-300);
+
+  /* Spacing */
+  --space-0: 0px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-80: 80px;
+  --space-96: 96px;
+  --space-120: 120px;
+
+  /* Radius. Everything is square except the Design System doc card. */
+  --radius-none: 0;
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-full: 0;
+  --radius-card: 24px;
+
+  /* Stroke */
+  --stroke-hairline: 1px;
+  --stroke-line: 1.5px;
+  --stroke-strong: 2px;
+
+  /* Size */
+  --size-icon-sm: 16px;
+  --size-icon-md: 20px;
+  --size-icon-lg: 24px;
+  --size-tool: 40px;
+  --size-control: 48px;
+  --size-nav-h: 102px;
+  --size-frame-w: 1440px;
+  --size-frame-h: 1028px;
+  --size-content-w: 1236px;
+
+  /* Fonts. Only these two exist. */
+  --font-sans: "Red Rose", sans-serif;
+  --font-serif: "Newsreader", serif;
+}

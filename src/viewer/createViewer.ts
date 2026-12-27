@@ -1,3 +1,4 @@
+import type { Panorama } from "../walk/panorama";
 import {
   AmbientLight,
   AxesHelper,
@@ -37,8 +38,8 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { loadProtectedModel, ModelKeyError } from "./protected-model";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { WalkSession } from "../walk/walk-session";
-import type { WalkInputSource, WalkPose } from "../walk/walk-controller";
+import type { WalkPoseListener, WalkSession } from "../walk/walk-session";
+import type { WalkInputSource } from "../walk/walk-controller";
 import { createContextLayer, smoothstep } from "./context-layer";
 import { createGeoTransform } from "./geo";
 import type {
@@ -468,6 +469,7 @@ export function createViewer({
 
   // ── Walk mode (first-person) ─────────────────────────────────────────────
   // Module đi bộ (kèm three-mesh-bvh) chỉ được tải khi người dùng bấm vào.
+  let panorama: Panorama | null = null;
   let walkSession: WalkSession | null = null;
   let walkSessionPromise: Promise<WalkSession> | null = null;
 
@@ -509,7 +511,7 @@ export function createViewer({
 
   async function enterWalkMode(
     input: WalkInputSource,
-    onPose?: (pose: WalkPose) => void,
+    onPose?: WalkPoseListener,
   ): Promise<boolean> {
     walkSessionPromise ??= loadWalkSession().catch((error) => {
       walkSessionPromise = null;
@@ -663,6 +665,7 @@ export function createViewer({
         : DEFAULT_FRAME_DELTA_SECONDS;
     const deltaTime = Math.min(rawDeltaTime, MAX_FRAME_DELTA_SECONDS);
     lastFrameTime = time;
+    if (panorama) return panorama.render(renderer);
 
     // Walk mode dùng giới hạn rộng hơn để máy yếu (~20fps) không bị đi chậm
     // lại; vật lý tự chia bước con nên vẫn không xuyên tường.
@@ -1010,6 +1013,7 @@ export function createViewer({
     focusOnPoint,
     enterWalkMode,
     exitWalkMode,
+    setPanorama(next) { panorama = next; },
     isWalkMode,
     destroy,
   };

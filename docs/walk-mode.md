@@ -14,6 +14,8 @@ trong khuôn viên. Chế độ quỹ đạo cũ giữ nguyên; đi bộ chỉ l
 | Nhảy (qua gờ cao ~1 m) | `Space` | Nút **Nhảy** góc dưới bên phải |
 | Về điểm xuất phát | `R` | — |
 | Tạm dừng / rời khỏi | `Esc` (lần 1 tạm dừng, lần 2 rời khỏi) | Nút **Rời khỏi** |
+| Vào phòng (khi hiện chấm **Vào phòng**) | `E` hoặc click chuột trái | Chạm vào nhãn |
+| Thoát panorama, đi tiếp tại chỗ cũ | `Esc` hoặc nút **Quay lại** | Nút **Quay lại** |
 
 Nếu trình duyệt không cho khoá con trỏ (ví dụ trang bị nhúng trong iframe), chuột
 tự chuyển sang kiểu giữ-và-kéo để nhìn.
@@ -26,6 +28,7 @@ Toàn bộ tham số nằm ở `walk` trong `src/config/viewer-config.ts`:
 |---|---|---|
 | `spawn` | `[50, 0, -80]` | Điểm xuất phát (m). Chân được đặt xuống sàn gần nhất bên dưới `y + 2 m`. |
 | `spawnLookAt` | `[47, 1.6, -45]` | Điểm nhìn về lúc xuất phát. |
+| `classroomHotspot` | lớp học khu A | Chấm **Vào phòng** gắn tại `marker`, chỉ hiện khi đứng trong hộp `corridor` (hành lang), trong `radius` quanh `position`, và tâm nhìn trúng hộp `wall` (mảng tường lớp). |
 | `height` / `radius` / `eyeHeight` | 1.75 / 0.3 / 1.62 | Kích thước capsule người chơi. Bậc thấp hơn ~0.3 m tự bước lên được. |
 | `walkSpeed` / `runSpeed` | 2.4 / 5 m/s | Tốc độ đi / đi nhanh. |
 | `gravity` | -20 | Trọng lực (đặt mạnh hơn thực tế để bớt cảm giác "lơ lửng"). |

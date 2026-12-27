@@ -389,7 +389,6 @@ button:disabled,
   /* Nền kem đặc để chữ nghiêng không chìm vào các khối nhà trắng phía sau. */
   padding: 0.85rem 1.1rem;
   border: 1px solid var(--chip-rule);
-  border-radius: var(--radius-card);
   background: var(--panel);
   box-shadow: var(--shadow-sm);
 }
@@ -514,7 +513,6 @@ button:disabled,
   overflow-x: auto;
   scrollbar-width: none;
   padding: 0.4rem;
-  border-radius: var(--radius-card);
   background: var(--panel);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow-sm);
@@ -577,7 +575,6 @@ button:disabled,
   position: relative;
   width: 84px;
   height: clamp(200px, 44vh, 400px);
-  border-radius: var(--radius-card);
   border: 1px solid var(--rule);
   background: var(--panel);
   box-shadow: var(--shadow-sm);
