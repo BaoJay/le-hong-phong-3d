@@ -1,10 +1,10 @@
+/* Chấm nằm đúng toạ độ (left/top do JS đặt), nhãn treo phía trên. */
 .room-tag {
   position: absolute;
-  left: 50%;
-  bottom: calc(50% + var(--space-16));
   min-height: var(--size-icon-md);
   padding: 0 var(--space-12);
-  transform: translateX(-50%);
+  transform: translate(-50%, calc(-100% - var(--space-16)));
+  white-space: nowrap;
   background-color: var(--color-map-tag-bg);
   color: var(--color-map-tag-fg);
 }
@@ -46,10 +46,6 @@
 
 .room-tag:is(:hover, :active, :focus-visible)::after {
   background-color: var(--color-map-dot-selected);
-}
-
-.walk-hud:has(.room-tag:not([hidden])) .walk-crosshair {
-  visibility: hidden;
 }
 
 .walk-hud:has(.room-preview[open]) > :not(.room-preview),
@@ -113,16 +109,13 @@
   right: max(var(--space-16), env(safe-area-inset-right));
 }
 
-/* Hotspot trên model (trang Kiến Trúc): chấm nằm đúng toạ độ, nhãn treo phía trên. */
+/* Hotspot trên model (trang Kiến Trúc). */
 .room-tag.hotspot {
   position: fixed;
-  bottom: auto;
-  transform: translate(-50%, calc(-100% - var(--space-16)));
   pointer-events: auto;
   border: 0;
   border-radius: var(--radius-none);
   cursor: pointer;
-  white-space: nowrap;
 }
 
 /* `button { display: block }` ở styles.css đè thuộc tính hidden. */

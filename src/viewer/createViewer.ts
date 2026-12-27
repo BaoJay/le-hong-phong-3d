@@ -38,8 +38,8 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { loadProtectedModel, ModelKeyError } from "./protected-model";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { WalkSession } from "../walk/walk-session";
-import type { WalkInputSource, WalkPose } from "../walk/walk-controller";
+import type { WalkPoseListener, WalkSession } from "../walk/walk-session";
+import type { WalkInputSource } from "../walk/walk-controller";
 import { createContextLayer, smoothstep } from "./context-layer";
 import { createGeoTransform } from "./geo";
 import type {
@@ -511,7 +511,7 @@ export function createViewer({
 
   async function enterWalkMode(
     input: WalkInputSource,
-    onPose?: (pose: WalkPose) => void,
+    onPose?: WalkPoseListener,
   ): Promise<boolean> {
     walkSessionPromise ??= loadWalkSession().catch((error) => {
       walkSessionPromise = null;

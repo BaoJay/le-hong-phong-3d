@@ -127,7 +127,15 @@ export const viewerConfig: ViewerConfig = {
     spawn: [50, 0, -80],
     spawnLookAt: [47, 1.6, -45],
     // Phòng Panorama. Hướng nhìn lúc đánh dấu: [10.8, 2.3, -59.19].
-    classroomHotspot: { position: [15.8, 0.7, -59.21], radius: 2 },
+    classroomHotspot: {
+      position: [15.8, 0.7, -59.21],
+      radius: 4.5,
+      // Lòng hành lang trước lớp: từ tường lớp tới mặt trong hàng cột.
+      corridor: { min: [14.75, 0.5, -64], max: [17.65, 4.84, -54] },
+      marker: [14.92, 2.3, -59.18], // giữa cửa lớp, ngang tầm mắt
+      // Tường hành lang của riêng lớp này, tới tim hai vách ngăn với lớp bên cạnh.
+      wall: { min: [14.75, 0.57, -60.4], max: [15.11, 4.84, -53] },
+    },
     height: 1.75,
     radius: 0.3,
     eyeHeight: 1.62,

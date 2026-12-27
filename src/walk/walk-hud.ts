@@ -3,7 +3,8 @@ import "./walk.css";
 import "./room.css";
 import { createPanorama, type Panorama } from "./panorama";
 import type { WalkModeConfig } from "./walk-session";
-import { MathUtils, Vector3 } from "three";
+import { Box3, MathUtils, Ray, Vector3 } from "three";
+import type { PerspectiveCamera } from "three";
 import { createWalkInput } from "./walk-input";
 import type { WalkInput } from "./walk-input";
 import type { WalkPose } from "./walk-controller";
@@ -25,7 +26,7 @@ export interface WalkHud {
   /** Camera đã tới mặt đất: cho phép điều khiển. */
   activate(): void;
   hide(): void;
-  setPose(pose: WalkPose): void;
+  setPose(pose: WalkPose, camera: PerspectiveCamera): void;
   dispose(): void;
 }
 
@@ -85,6 +86,18 @@ export function createWalkHud({ mount, setPanorama, classroomHotspot, onExit, de
   // Bù sai số đẩy va chạm của capsule khi đứng sát ranh giới.
   const radiusSquared = (classroomHotspot.radius + 1e-5) ** 2;
 
+  const marker = new Vector3(...classroomHotspot.marker);
+  const wall = new Box3(
+    new Vector3(...classroomHotspot.wall.min),
+    new Vector3(...classroomHotspot.wall.max),
+  );
+  const corridor = new Box3(
+    new Vector3(...classroomHotspot.corridor.min),
+    new Vector3(...classroomHotspot.corridor.max),
+  );
+  const gaze = new Ray();
+  const screen = new Vector3();
+
   const surface = query(".walk-surface");
   const card = query(".walk-card");
   const cardTitle = query(".walk-card__title");
@@ -97,6 +110,7 @@ export function createWalkHud({ mount, setPanorama, classroomHotspot, onExit, de
   let active = false;
   let hasStarted = false;
   let lastPose: WalkPose | null = null;
+  let facingRoom = false;
   let toastTimer = 0;
 
   const input = createWalkInput({
@@ -123,9 +137,22 @@ export function createWalkHud({ mount, setPanorama, classroomHotspot, onExit, de
   });
 
   function updateTag() {
-    const hidden = !active || !card.hidden || room.open || !lastPose ||
-      center.distanceToSquared(lastPose.feet) > radiusSquared;
+    const hidden = !active || !card.hidden || room.open || !facingRoom || !lastPose ||
+      !corridor.containsPoint(lastPose.feet) || center.distanceToSquared(lastPose.feet) > radiusSquared;
     if (tag.hidden !== hidden) tag.hidden = hidden;
+  }
+
+  /** Đặt chấm lên tường; `facingRoom` = tâm nhìn trúng tường lớp và chấm đang nằm trong khung hình. */
+  function trackMarker(camera: PerspectiveCamera) {
+    camera.updateMatrixWorld();
+    camera.getWorldDirection(gaze.direction);
+    gaze.origin.copy(camera.position);
+    screen.copy(marker).project(camera);
+    facingRoom = gaze.intersectsBox(wall) &&
+      Math.abs(screen.x) < 1 && Math.abs(screen.y) < 1 && screen.z < 1;
+    if (!facingRoom) return;
+    tag.style.left = `${(screen.x + 1) * 50}%`;
+    tag.style.top = `${(1 - screen.y) * 50}%`;
   }
 
   let panorama: Panorama | null = null;
@@ -162,6 +189,10 @@ export function createWalkHud({ mount, setPanorama, classroomHotspot, onExit, de
   }
 
   tag.addEventListener("click", enterRoom);
+  // Khi chuột chưa khoá, click chỉ để khoá lại chuột (xem walk-input).
+  surface.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button === 0 && input.isPointerLocked()) enterRoom();
+  });
   window.addEventListener("keydown", onRoomKey);
   window.addEventListener("keyup", onRoomKeyUp);
   query(".room-return").addEventListener("click", () => room.close());
@@ -267,8 +298,9 @@ export function createWalkHud({ mount, setPanorama, classroomHotspot, onExit, de
       toast.classList.remove("is-visible");
       root.hidden = true;
     },
-    setPose(pose) {
+    setPose(pose, camera) {
       lastPose = pose;
+      trackMarker(camera);
       updateTag();
       if (!debug) return;
       const { feet } = pose;

@@ -120,7 +120,14 @@ let panorama: Panorama | null = null;
 const hud = createWalkHud({
   setPanorama(next) { panorama = next; },
   // Sandbox có model riêng, đặt điểm tương tác tại nơi xuất phát.
-  classroomHotspot: { position: spawnFeet.toArray(), radius: config.classroomHotspot.radius },
+  classroomHotspot: {
+    position: spawnFeet.toArray(),
+    radius: config.classroomHotspot.radius,
+    // Cầu thang: nằm đúng hướng nhìn lúc xuất phát.
+    corridor: { min: [-20, -1, -20], max: [20, 5, 20] }, // cả sân thử
+    marker: [-6, 1.6, -6],
+    wall: { min: [-10, 0, -8], max: [-2, 3, -4] },
+  },
   mount: document.body,
   onExit: () => {
     hud.input.exitPointerLock();
@@ -185,6 +192,6 @@ renderer.setAnimationLoop((time: number) => {
   const pose = controller.getPose();
   if (pose.feet.y < -20) controller.teleport(spawnFeet, spawnYaw);
   controller.applyToCamera(camera);
-  hud.setPose(pose);
+  hud.setPose(pose, camera);
   renderer.render(scene, camera);
 });

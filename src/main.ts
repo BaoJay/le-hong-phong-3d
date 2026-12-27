@@ -373,7 +373,7 @@ async function runWalkMode() {
   await nextFrame();
   await nextFrame();
   try {
-    const entered = await viewer.enterWalkMode(hud.input, (pose) => hud.setPose(pose));
+    const entered = await viewer.enterWalkMode(hud.input, hud.setPose);
     if (entered) hud.activate();
   } catch (error) {
     console.error("[walk] Không vào được chế độ đi bộ", error);

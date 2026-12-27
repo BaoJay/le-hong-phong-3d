@@ -1,6 +1,6 @@
 import type { Panorama } from "../walk/panorama";
-import type { WalkInputSource, WalkPose } from "../walk/walk-controller";
-import type { WalkModeConfig } from "../walk/walk-session";
+import type { WalkInputSource } from "../walk/walk-controller";
+import type { WalkModeConfig, WalkPoseListener } from "../walk/walk-session";
 
 export type ViewerStatus = "idle" | "loading" | "ready" | "error";
 
@@ -34,7 +34,7 @@ export interface ViewerApi {
    * Bay camera xuống tầm mắt và bật điều khiển góc nhìn thứ nhất. Trả `true`
    * nếu đã vào được chế độ đi bộ (false nếu bị `exitWalkMode` huỷ giữa chừng).
    */
-  enterWalkMode(input: WalkInputSource, onPose?: (pose: WalkPose) => void): Promise<boolean>;
+  enterWalkMode(input: WalkInputSource, onPose?: WalkPoseListener): Promise<boolean>;
   /** Bay camera về góc nhìn toàn cảnh ban đầu và trả quyền cho OrbitControls. */
   exitWalkMode(): Promise<void>;
   setPanorama(panorama: Panorama | null): void;

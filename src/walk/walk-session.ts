@@ -15,7 +15,17 @@ import type {
 } from "./walk-controller";
 
 export interface WalkModeConfig extends WalkPhysicsSettings {
-  classroomHotspot: { position: [number, number, number]; radius: number };
+  classroomHotspot: {
+    /** Tâm vùng đứng (world space, m): chân trong `radius` thì mới hiện chấm. */
+    position: [number, number, number];
+    radius: number;
+    /** Hộp bao hành lang: chân ở ngoài (vd. sân trường) thì không hiện chấm. */
+    corridor: { min: [number, number, number]; max: [number, number, number] };
+    /** Điểm gắn chấm trên tường. */
+    marker: [number, number, number];
+    /** Hộp bao mảng tường lớp: chấm chỉ hiện khi tâm nhìn trúng hộp này. */
+    wall: { min: [number, number, number]; max: [number, number, number] };
+  };
   /** Điểm xuất phát (world space, m). Chân sẽ được đặt xuống sàn gần nhất bên dưới. */
   spawn: [number, number, number];
   /** Điểm mà người chơi nhìn về lúc xuất phát. */
@@ -43,10 +53,12 @@ export interface OrbitPose {
 
 export type WalkSessionState = "idle" | "entering" | "walking" | "exiting";
 
+export type WalkPoseListener = (pose: WalkPose, camera: PerspectiveCamera) => void;
+
 export interface WalkSession {
   readonly state: WalkSessionState;
   /** Dựng va chạm (lần đầu) và bay camera xuống tầm mắt. */
-  enter(input: WalkInputSource, onPose?: (pose: WalkPose) => void): Promise<void>;
+  enter(input: WalkInputSource, onPose?: WalkPoseListener): Promise<void>;
   /** Bay camera về `orbitPose` rồi trả quyền cho OrbitControls. */
   exit(orbitPose: OrbitPose): Promise<void>;
   /** Gọi mỗi frame. Trả `true` khi walk mode đang điều khiển camera. */
@@ -96,7 +108,7 @@ export function createWalkSession({
   let controller: WalkController | null = null;
   let transition: Transition | null = null;
   let input: WalkInputSource | null = null;
-  let poseListener: ((pose: WalkPose) => void) | undefined;
+  let poseListener: WalkPoseListener | undefined;
   let saved: SavedView | null = null;
   let spawnFeet = new Vector3();
   let spawnYaw = 0;
@@ -168,7 +180,7 @@ export function createWalkSession({
     saved = null;
   }
 
-  async function enter(nextInput: WalkInputSource, onPose?: (pose: WalkPose) => void) {
+  async function enter(nextInput: WalkInputSource, onPose?: WalkPoseListener) {
     if (state !== "idle") return;
     const world = getWorld();
     if (!world) throw new Error("Walk mode: model is not loaded yet.");
@@ -246,7 +258,7 @@ export function createWalkSession({
         pose = controller.getPose();
       }
       controller.applyToCamera(camera);
-      poseListener?.(pose);
+      poseListener?.(pose, camera);
       return true;
     }
 
