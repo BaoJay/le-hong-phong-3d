@@ -135,7 +135,7 @@ panoramaDialog.className = "room-preview";
 panoramaDialog.setAttribute("aria-label", "Ảnh toàn cảnh 360°");
 panoramaDialog.innerHTML = `
   <p class="room-status t-body-m" role="status"></p>
-  <button class="room-return t-ui-button" type="button" autofocus>Quay lại</button>
+  <button class="room-return t-ui-button" type="button" autofocus>Quay lại<kbd class="walk-kbd t-body-s">Esc</kbd></button>
 `;
 app.appendChild(panoramaDialog);
 panoramaDialog.querySelector(".room-return")?.addEventListener("click", () => panoramaDialog.close());

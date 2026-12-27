@@ -105,7 +105,7 @@ export function createWalkInput({
   function onKeyDown(event: KeyboardEvent) {
     if (!enabled || event.defaultPrevented) return;
     if (event.key === "Escape") {
-      if (!isLocked() && performance.now() - lastUnlockAt > ESC_GRACE_MS) {
+      if (!event.repeat && !isLocked() && performance.now() - lastUnlockAt > ESC_GRACE_MS) {
         onEscape?.();
       }
       return;
@@ -233,6 +233,8 @@ export function createWalkInput({
   }
 
   function onPointerLockError() {
+    // Bị từ chối chỉ vì thiếu thao tác người dùng (vd. sau Esc): click tiếp theo sẽ khoá lại.
+    if (navigator.userActivation?.isActive === false) return;
     // Khoá thất bại: giữ chế độ kéo để nhìn, không hiện thẻ tạm dừng.
     lockFailed = true;
   }

@@ -14,6 +14,7 @@ trong khuôn viên. Chế độ quỹ đạo cũ giữ nguyên; đi bộ chỉ l
 | Nhảy (qua gờ cao ~1 m) | `Space` | Nút **Nhảy** góc dưới bên phải |
 | Về điểm xuất phát | `R` | — |
 | Tạm dừng / rời khỏi | `Esc` (lần 1 tạm dừng, lần 2 rời khỏi) | Nút **Rời khỏi** |
+| Thoát panorama, đi tiếp tại chỗ cũ | `Esc` hoặc nút **Quay lại** | Nút **Quay lại** |
 
 Nếu trình duyệt không cho khoá con trỏ (ví dụ trang bị nhúng trong iframe), chuột
 tự chuyển sang kiểu giữ-và-kéo để nhìn.

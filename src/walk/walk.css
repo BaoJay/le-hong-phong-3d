@@ -95,14 +95,6 @@
   color: var(--color-action-secondary-fg-hover);
 }
 
-.walk-kbd {
-  display: inline-block;
-  min-width: var(--size-icon-lg);
-  padding: var(--space-2) var(--space-4);
-  border: var(--stroke-hairline) solid var(--color-border-default);
-  text-align: center;
-}
-
 .walk-card {
   position: absolute;
   inset: 0;

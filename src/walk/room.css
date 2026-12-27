@@ -88,8 +88,19 @@
   color: var(--color-text-primary);
 }
 
+.walk-kbd {
+  display: inline-block;
+  min-width: var(--size-icon-lg);
+  padding: var(--space-2) var(--space-4);
+  border: var(--stroke-hairline) solid var(--color-border-default);
+  text-align: center;
+}
+
 /* Dùng chung cho panorama của walk mode và của hotspot, nên không scope theo .walk-hud. */
 .room-return {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
   min-height: var(--size-control);
   padding: 0 var(--space-24);
   border: 0;
@@ -126,6 +137,16 @@
 
 #app:has(.room-preview[open]) :is(.page-layout, .explorer-overlay) {
   visibility: hidden;
+}
+
+.room-return .walk-kbd {
+  border-color: currentColor;
+}
+
+@media (pointer: coarse) {
+  .room-return .walk-kbd {
+    display: none;
+  }
 }
 
 .room-return:is(:hover, :active) {

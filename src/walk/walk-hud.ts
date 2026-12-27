@@ -47,7 +47,7 @@ export function createWalkHud({ mount, setPanorama, classroomHotspot, onExit, de
     </button>
     <dialog class="room-preview" aria-label="Phòng học 360°">
       <p class="room-status t-body-m" role="status"></p>
-      <button class="room-return t-ui-button" type="button" autofocus>Quay lại</button>
+      <button class="room-return t-ui-button" type="button" autofocus>Quay lại<kbd class="walk-kbd t-body-s">Esc</kbd></button>
     </dialog>
     <div class="walk-joystick" aria-hidden="true"><span class="walk-joystick__knob"></span></div>
     <button class="walk-jump t-ui-button" type="button">Nhảy</button>
@@ -111,13 +111,14 @@ export function createWalkHud({ mount, setPanorama, classroomHotspot, onExit, de
         setCard(false);
       } else if (!coarseQuery.matches) {
         // Esc nhả khoá chuột: hiện thẻ tạm dừng; Esc lần nữa sẽ rời khỏi.
-        cardTitle.textContent = "Đã tạm dừng";
-        startButton.textContent = "Tiếp tục";
-        setCard(true);
+        pause();
       }
     },
     onEscape() {
-      if (active) onExit();
+      if (!active) return;
+      // Chuột có thể chưa khoá (trình duyệt từ chối): Esc đầu tiên vẫn là tạm dừng.
+      if (card.hidden) pause();
+      else onExit();
     },
   });
 
@@ -147,12 +148,22 @@ export function createWalkHud({ mount, setPanorama, classroomHotspot, onExit, de
   }
 
   function onRoomKey(event: KeyboardEvent) {
+    if (room.open && event.key === "Escape") {
+      // Đóng ở keyup: khoá lại chuột khi Esc còn đang nhấn sẽ bị trình duyệt nhả khoá ngay.
+      event.preventDefault();
+      return;
+    }
     if (event.repeat || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.code === "KeyE") enterRoom();
   }
 
+  function onRoomKeyUp(event: KeyboardEvent) {
+    if (room.open && event.key === "Escape") room.close();
+  }
+
   tag.addEventListener("click", enterRoom);
   window.addEventListener("keydown", onRoomKey);
+  window.addEventListener("keyup", onRoomKeyUp);
   query(".room-return").addEventListener("click", () => room.close());
   room.addEventListener("close", () => {
     if (room.open) return;
@@ -190,6 +201,12 @@ export function createWalkHud({ mount, setPanorama, classroomHotspot, onExit, de
     const el = root.querySelector<T>(selector);
     if (!el) throw new Error(`Walk HUD: missing ${selector}`);
     return el;
+  }
+
+  function pause() {
+    cardTitle.textContent = "Đã tạm dừng";
+    startButton.textContent = "Tiếp tục";
+    setCard(true);
   }
 
   function setCard(visible: boolean) {
@@ -265,6 +282,7 @@ export function createWalkHud({ mount, setPanorama, classroomHotspot, onExit, de
       window.clearTimeout(toastTimer);
       window.removeEventListener("keydown", onDebugKey);
       window.removeEventListener("keydown", onRoomKey);
+      window.removeEventListener("keyup", onRoomKeyUp);
       releaseRoom();
       input.dispose();
       root.remove();
